@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Casa Maresol · 3D apartment tour for Miami rentals | Qiu Agency</title>
+<meta name="description" content="Walk through a Miami bayfront apartment in 360°, by day and at sunset. A concept by Qiu Agency for hosts who want guests to see the place before they book.">
+<link rel="canonical" href="https://tour.qiuagency.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Qiu Agency">
+<meta property="og:title" content="Walk through this Miami apartment before you book">
+<meta property="og:description" content="A 360° tour with a floor plan, day and sunset light, and dates. Concept by Qiu Agency.">
+<meta property="og:url" content="https://tour.qiuagency.com/">
+<meta property="og:image" content="https://tour.qiuagency.com/img/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#12302E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/josefin-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="pano/living-day-s.webp" as="image" type="image/webp">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#plan" data-t="skip">Skip to the floor plan</a>
+
+<section id="tour" class="stage" aria-label="360° tour" data-t-aria="tourAria">
+  <canvas id="view" tabindex="0" role="img" aria-label="360° view of the living room"></canvas>
+  <div class="spots" id="spots"></div>
+  <div class="scrim" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="brand" href="#tour">Casa Maresol</a>
+    <nav aria-label="Main">
+      <a href="#plan" data-t="navPlan">Floor plan</a>
+      <a href="#dates" data-t="navDates">Dates</a>
+      <a href="#hosts" data-t="navHosts">For hosts</a>
+      <button class="lang" type="button" id="lang" aria-label="Cambiar a español">ES</button>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <h1><span class="ln"><i data-t="h1a">Walk through this Miami</i></span> <span class="ln"><i data-t="h1b">apartment before you book</i></span></h1>
+    <p class="lead" data-t="lead">Five rooms in 360°, by day and at sunset, on any phone.</p>
+    <div class="acts">
+      <button class="btn main" id="start" type="button" data-t="start">Start the tour</button>
+      <a class="btn line" href="#hosts" data-t="getOne">Get one for your listing</a>
+    </div>
+    <p class="note" data-t="note">Casa Maresol is a concept apartment designed in 3D by Qiu Agency. It is not for rent.</p>
+  </div>
+
+  <div class="ui" id="ui" hidden>
+    <div class="ui-top">
+      <button class="mini" id="mini" type="button" aria-expanded="true" aria-label="Floor plan" data-t-aria="navPlan">
+        <span class="mini-in"><img src="img/plan.webp" width="1920" height="1420" alt=""><svg id="cone" viewBox="0 0 100 73.96" aria-hidden="true"><g id="here"><path d="M0 0L-7-15A16.5 16.5 0 0 1 7-15Z" fill="#F08A70" fill-opacity=".75"/><circle r="2.6" fill="#12302E" stroke="#fff" stroke-width="1"/></g></svg></span>
+        <span class="mini-ico" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15M9 3.236v15"/></svg></span>
+      </button>
+      <div class="ui-r">
+        <button class="chip" id="toDates" type="button" data-t="checkDates">Check dates</button>
+        <button class="chip ico" id="exit" type="button" aria-label="Exit the tour" data-t-aria="exit"><svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+    </div>
+    <div class="ui-bot">
+      <div class="rooms" id="rooms" role="group" aria-label="Rooms" data-t-aria="roomsAria"></div>
+      <div class="light" role="group" aria-label="Light" data-t-aria="lightAria">
+        <button type="button" data-light="day" aria-pressed="true"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg><span data-t="day">Day</span></button>
+        <button type="button" data-light="sunset" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M12 10V2M4.93 10.93l1.41 1.41M2 18h2M20 18h2M19.07 10.93l-1.41 1.41M22 22H2M16 6l-4 4-4-4M16 18a4 4 0 0 0-8 0"/></svg><span data-t="sunset">Sunset</span></button>
+      </div>
+    </div>
+  </div>
+  <p class="hint" id="hint" hidden data-t="hint">Drag to look around. Tap a circle to walk there.</p>
+  <p class="sr" id="say" aria-live="polite"></p>
+</section>
+
+<main>
+<section id="plan" class="plan">
+  <div class="wrap plan-g">
+    <div class="plan-t">
+      <h2 data-t="planH">Pick a room on the floor plan</h2>
+      <p data-t="planP">Ten loose photos don’t show how a place connects. Here guests see where the bed is, how far the kitchen is and what the terrace looks onto. Every point opens the tour standing there.</p>
+    </div>
+    <div class="plan-m"><img src="img/plan.webp" width="1920" height="1420" loading="lazy" alt="Furnished floor plan seen from above: kitchen and living room on the left, bedroom and bathroom on the right, terrace along the top" data-t-alt="planAlt"><div id="pins"></div></div>
+  </div>
+</section>
+
+<section class="dusk" id="dusk" aria-labelledby="duskH">
+  <div class="dusk-s">
+    <img class="d1" src="img/terrace-day.webp" width="2000" height="1125" loading="lazy" alt="Terrace over the bay in daylight" data-t-alt="duskAlt1">
+    <img class="d2" src="img/terrace-sunset.webp" width="2000" height="1125" loading="lazy" alt="The same terrace at sunset with the city lights on" data-t-alt="duskAlt2">
+    <div class="wrap dusk-t"><h2 id="duskH" data-t="duskH">Show the same view at sunset</h2><p data-t="duskP">In the tour, one tap changes the hour in every room. Guests also see the view they will come back to after dinner.</p></div>
+  </div>
+</section>
+
+<section class="roomsec" aria-labelledby="roomsH">
+  <div class="wrap">
+    <h2 id="roomsH" data-t="roomsH">Step into any of the rooms</h2>
+    <div class="shots" id="shots"></div>
+  </div>
+</section>
+
+<section id="dates" class="dates">
+  <div class="wrap dates-g">
+    <div>
+      <h2 data-t="datesH">Choose dates in the same place</h2>
+      <p data-t="datesP">After the tour, guests pick their nights and send the request straight to your WhatsApp. Rates here are samples for the concept; on your site they are yours.</p>
+      <dl class="bill" id="bill" aria-live="polite"></dl>
+      <a class="btn main" id="ask" href="https://wa.me/584248831167" target="_blank" rel="noopener" data-t="askEmpty">Try a date request</a>
+    </div>
+    <div class="cal" id="cal"></div>
+  </div>
+</section>
+
+<section id="hosts" class="hosts">
+  <div class="wrap hosts-g">
+    <div class="hosts-t">
+      <h2 data-t="hostsH">A 3D tour for your Miami rental</h2>
+      <p data-t="hostsP1">We rebuild your apartment or villa in 3D from your photos and measurements, furnished the way it really is, and publish it as a website with your name and your domain.</p>
+      <ul>
+        <li data-t="hostsL1">360° views of every room, by day and at sunset</li>
+        <li data-t="hostsL2">A furnished floor plan guests can tap</li>
+        <li data-t="hostsL3">Date requests to your WhatsApp or your booking engine</li>
+        <li data-t="hostsL4">English and Spanish, ready for phones</li>
+      </ul>
+      <p data-t="hostsP2">Each property is quoted on its own, by size and number of rooms. Send us your listing link and we reply with the price.</p>
+      <div class="acts"><a class="btn main" id="wa" target="_blank" rel="noopener" href="https://wa.me/584248831167?text=Hi%20Qiu%2C%20I%20saw%20Casa%20Maresol%20and%20want%20a%203D%20tour%20for%20my%20rental.%20My%20listing%3A%20" data-t="waBtn">Ask for a quote on WhatsApp</a><a class="btn line dark" href="https://qiuagency.com/trabajos.html" target="_blank" rel="noopener" data-t="seeWork">See our work</a></div>
+    </div>
+    <img src="img/bedroom-tall.webp" width="1000" height="1250" loading="lazy" alt="Bedroom with a coral headboard, a green wall and the bay behind the curtains" data-t-alt="hostsAlt">
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><p data-t="foot">Casa Maresol is a fictional apartment. Every room, piece of furniture and view was modelled by Qiu Agency; it does not depict a real listing and has no relationship with Airbnb.</p><p><a href="https://qiuagency.com">Qiu Agency</a> by Qiu Capital Group, C.A. · Lechería, Venezuela</p></div></footer>
+<script src="app.js" defer></script>
+</body>
+</html>
