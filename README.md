@@ -6,12 +6,15 @@ Concepto de Qiu Agency: tour 3D de un apartamento **ficticio** frente a la bahí
 - `img/`, `email/`: vistas sacadas de los mismos panoramas. `email/` lo usan los correos de Qiu OS.
 - `fuente/`: el apartamento en Blender (Python, `pip install bpy`). `apto.py` modela y renderiza, `plano.py` hace el plano sin techo, `medios.sh` convierte todo a los archivos del sitio.
 
+## Acceso privado
+La portada y la sala se ven sin pase. El recorrido completo se abre con un enlace `/?v=PASE`, que funciona **una sola vez** y dura 60 minutos. El pase se gasta al tocar el botón, no al cargar la página, para que no lo consuma un filtro de correo. Lo controla Supabase (`supabase/pases-tour.sql` en el repositorio `qiu-agency`). Los archivos de `pano/` son públicos: el pase protege la visita, no guarda secretos.
+
 ## Enlaces útiles
 - `/?lang=es` o `/?lang=en` fija el idioma.
-- `/#kitchen`, `/#bedroom`, `/#bathroom`, `/#terrace` abren el tour en ese espacio.
+- `/#kitchen`, `/#bedroom`, `/#bathroom`, `/#terrace` abren el tour en ese espacio si la visita privada sigue abierta.
 
 ## Cambiar textos y tarifas
-Los textos en inglés están en `index.html` y los de español al inicio de `app.js` (`ES`). Las tarifas de muestra están en `rate` y `CLEAN`.
+Los textos en inglés están en `index.html` y los de español al inicio de `app.js` (`ES`). Las tarifas de muestra están en `rate` y `CLEAN`. La oferta de Navidad ($799, regular $1,000) aparece en `index.html` (`offerA`, `offerB`, `waBtn`) y en `app.js`: cámbiala al terminar.
 
 ## Publicación
 GitHub Pages desde `main`. Dominio en `CNAME`; en GoDaddy, CNAME `tour` → `jesusrojasquero94-ctrl.github.io`.

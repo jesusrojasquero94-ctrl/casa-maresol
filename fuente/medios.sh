@@ -11,7 +11,7 @@ still(){ # espacio luz yaw pitch hfov ancho alto salida calidad
 still sala dia 32 -9 88 1280 860 $W/img/living.webp 84
 still cocina dia -146 -9 86 1280 860 $W/img/kitchen.webp 84
 still cuarto dia 66 -8 84 1280 860 $W/img/bedroom.webp 84
-still bano dia -132 -8 84 1280 860 $W/img/bathroom.webp 84
+still bano dia -154 -8 88 1280 860 $W/img/bathroom.webp 84
 still cuarto dia 58 -10 66 1000 1250 $W/img/bedroom-tall.webp 84
 still terraza dia -4 -6 98 2000 1125 $W/img/terrace-day.webp 84
 still terraza noche -4 -6 98 2000 1125 $W/img/terrace-sunset.webp 84

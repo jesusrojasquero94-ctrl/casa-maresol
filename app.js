@@ -16,7 +16,7 @@ const ES = {
   roomsH:'Entra a cualquiera de los espacios', datesH:'Elige las fechas en el mismo lugar', datesP:'Después del tour, el huésped escoge sus noches y la solicitud llega directo a tu WhatsApp. Las tarifas son de muestra para el concepto; en tu sitio son las tuyas.', askEmpty:'Probar una solicitud',
   hostsH:'Un tour 3D para tu propiedad en Miami', hostsP1:'Reconstruimos tu apartamento o villa en 3D a partir de tus fotos y medidas, amoblado como es de verdad, y lo publicamos como un sitio web con tu nombre y tu dominio.',
   hostsL1:'Vistas 360° de cada espacio, de día y al atardecer', hostsL2:'Un plano amoblado que el huésped puede tocar', hostsL3:'Solicitudes de fechas a tu WhatsApp o a tu motor de reservas', hostsL4:'En inglés y español, listo para teléfonos',
-  hostsP2:'Cada propiedad se cotiza aparte, según su tamaño y número de espacios. Envíanos el enlace de tu anuncio y te respondemos con el precio.', waBtn:'Pedir cotización por WhatsApp', seeWork:'Ver nuestros trabajos', hostsAlt:'Habitación con cabecero coral, pared verde y la bahía detrás de las cortinas',
+  offerA:'Precio de Navidad: US$799', offerB:'El sitio web con tour para una propiedad. Precio regular: US$1,000.', waBtn:'Quiero el precio de US$799', close:'Cerrar', seeWork:'Ver nuestros trabajos', hostsAlt:'Habitación con cabecero coral, pared verde y la bahía detrás de las cortinas',
   foot:'Casa Maresol es un apartamento ficticio. Qiu Agency modeló cada espacio, mueble y vista; no representa un anuncio real ni tiene relación con Airbnb.'
 };
 const EN = {};
@@ -36,7 +36,7 @@ const ROOMS = {
     tag:[[2.2,2.2,1.02,'Marble island for three','Isla de mármol para tres'],[3.3,.45,1.0,'Induction hob and oven','Cocina de inducción y horno'],[1.75,4.95,.98,'Dining table for four','Mesa para cuatro']] },
   bedroom: { n:['Bedroom','Habitación'], cam:[9.25,3.7,1.5], lon:68, pin:[10.9,4.62], go:[['living',8,3.09,1.05],['bathroom',9.02,2.52,1.0],['terrace',9.7,6.6,1.0]],
     tag:[[11.2,4.6,.85,'King bed','Cama king'],[8.15,4.95,1.5,'Smart TV and drawers','Smart TV y cómoda']] },
-  bathroom:{ n:['Bathroom','Baño'], cam:[10.05,1.42,1.5], lon:-138, pin:[10.3,1.5], go:[['bedroom',9.02,2.52,1.0]],
+  bathroom:{ n:['Bathroom','Baño'], cam:[10.05,1.42,1.5], lon:-160, pin:[10.3,1.5], go:[['bedroom',9.02,2.52,1.0]],
     tag:[[9.25,.25,1.32,'Double sink','Doble lavabo'],[11.95,.35,1.75,'Walk-in shower with bench','Ducha a ras de piso con banco']] },
   terrace: { n:['Terrace','Terraza'], cam:[7.05,7.75,1.55], lon:-6, pin:[6.9,7.8], go:[['living',5.6,6.62,1.0],['bedroom',9.7,6.62,1.0]],
     tag:[[10.9,7.75,.75,'Two sun loungers','Dos tumbonas'],[3.6,7.5,.85,'Outdoor lounge for four','Sala exterior para cuatro'],[7.6,60,-6,'Bay view','Vista a la bahía']] }
@@ -176,8 +176,9 @@ addEventListener('keydown', e => {
 });
 let hintT; const hide = () => { clearTimeout(hintT); $('#hint').hidden = true; };
 let from = 0;
-function enter(k) {
+async function enter(k) {
   if (!gl) { $('#plan').scrollIntoView(); return; }
+  if (!open()) { if (!(await redeem())) return; }
   from = scrollY; S.on = true; document.body.classList.add('in'); $('#ui').hidden = false; scrollTo({ top:0, behavior:'instant' }); size(); seen = true;
   if (innerWidth < 600) $('#mini').setAttribute('aria-expanded', 'false');
   if (!enter.done) { enter.done = 1; $('#hint').hidden = false; hintT = setTimeout(hide, 4200); }
@@ -188,7 +189,7 @@ function exit(to) {
   S.on = false; document.body.classList.remove('in'); $('#ui').hidden = true; hide(); if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   if (typeof to === 'string') $(to).scrollIntoView({ behavior:'instant' }); else { scrollTo({ top:from, behavior:'instant' }); if (!from) $('#start').focus(); }
 }
-$('#start').onclick = () => enter(); $('#exit').onclick = () => exit(); $('#toDates').onclick = () => exit('#dates');
+$('#start').onclick = () => enter(); $('#gateX').onclick = () => $('#gate').close(); $('#exit').onclick = () => exit(); $('#toDates').onclick = () => exit('#dates');
 $('#mini').onclick = e => { const b = e.currentTarget; b.setAttribute('aria-expanded', b.getAttribute('aria-expanded') !== 'true'); };
 document.querySelectorAll('[data-light]').forEach(b => b.onclick = () => { if (b.dataset.light !== S.light) show(S.room, b.dataset.light); });
 
@@ -233,6 +234,53 @@ function bill(loc) {
   a.href = 'https://wa.me/584248831167?text=' + encodeURIComponent(msg);
 }
 
+/* ---------- pase privado: cada enlace se abre una sola vez ---------- */
+const API = window.TOUR_API || 'https://yzrhuwxfjfxzvybajyoc.supabase.co/rest/v1/rpc/', KEY = 'sb_publishable_mU7mmS_DopRoNy4Io9sEMA_49jZzVi2';
+const rpc = (f, b) => fetch(API + f, { method:'POST', headers:{ 'Content-Type':'application/json', apikey:KEY }, body:JSON.stringify(b) }).then(r => { if (!r.ok) throw r.status; return r.json(); });
+const keep = { get() { try { return localStorage.getItem('maresol'); } catch { return null; } }, set(v) { try { v ? localStorage.setItem('maresol', v) : localStorage.removeItem('maresol'); } catch {} } };
+const P = { pass:q.get('v'), who:'', min:60, state:'none', until:0 };   // none · ready · used · open · ended · error
+const open = () => P.until > Date.now();
+function grant(r) { P.state = 'open'; P.who = r.empresa || P.who; P.until = Date.now() + r.segundos * 1000; tick(); }
+function tick() {
+  const el = $('#left'); clearTimeout(tick.t);
+  if (open()) { const m = Math.ceil((P.until - Date.now()) / 6e4); el.hidden = m > 600; el.textContent = m + ' min'; el.setAttribute('aria-label', L(`${m} minutes left`, `Quedan ${m} minutos`)); tick.t = setTimeout(tick, 1e4); }
+  else if (P.state === 'open') { P.state = 'ended'; keep.set(''); el.hidden = true; if (S.on) exit(); passUI(); gate(); }
+}
+let asking = false;
+async function redeem() {                // el pase se gasta aquí, al tocar el botón; nunca al cargar la página
+  if (P.state !== 'ready') { gate(); return false; }
+  if (asking) return false; asking = true; stage.classList.add('load');
+  try { const r = await rpc('tour_abrir', { pase:P.pass }); if (r.ok) { keep.set(r.sesion); grant(r); history.replaceState(null, '', location.pathname + '?lang=' + lang + location.hash); } else P.state = 'used'; }
+  catch { P.state = 'error'; }
+  asking = false; stage.classList.remove('load'); passUI(); if (!open()) gate(); return open();
+}
+function gate() {
+  const T = {
+    none:[L('This tour opens with a private link','Este tour se abre con un enlace privado'), L('We send one link per host, and it opens once. Write to us on WhatsApp and we’ll send yours.','Enviamos un enlace por anfitrión y se abre una sola vez. Escríbenos por WhatsApp y te mandamos el tuyo.')],
+    used:[L('This private link was already used','Este enlace privado ya se usó'), L('Each link opens once. If you’d like another look, or want to show it to a partner, ask us for a new one.','Cada enlace se abre una sola vez. Si quieres verlo de nuevo o mostrárselo a un socio, pídenos otro.')],
+    ended:[L('Your private view has ended','Tu vista privada terminó'), L('Want this for your rental? The Christmas price is $799 for one property. Regular price $1,000.','¿Quieres esto para tu propiedad? El precio de Navidad es US$799 por una propiedad. Precio regular: US$1,000.')],
+    error:[L('We couldn’t check your link','No pudimos comprobar tu enlace'), L('Your link has not been used. Check your connection, reload the page and try again.','Tu enlace no se ha gastado. Revisa tu conexión, recarga la página e inténtalo otra vez.')]
+  }[P.state] || null; if (!T) return;
+  $('#gateH').textContent = T[0]; $('#gateP').textContent = T[1]; const w = $('#gateWa'), end = P.state === 'ended';
+  w.textContent = end ? L('Get the $799 price','Quiero el precio de US$799') : L('Ask for a link on WhatsApp','Pedir un enlace por WhatsApp');
+  const me = P.who ? L(` This is ${P.who}.`, ` Somos ${P.who}.`) : '';
+  w.href = 'https://wa.me/584248831167?text=' + encodeURIComponent(end ? L('Hi Qiu, I saw the Casa Maresol tour and want the $799 Christmas price.','Hola Qiu, vi el tour de Casa Maresol y quiero el precio de Navidad de US$799.') + me : L('Hi Qiu, could you send me a private link to the Casa Maresol tour?','Hola Qiu, ¿me envían un enlace privado para ver el tour de Casa Maresol?') + me);
+  const d = $('#gate'); if (!d.open) d.showModal();
+}
+function passUI() {
+  const n = $('#passNote'), b = $('#start'), r = P.state === 'ready';
+  b.textContent = r ? L('Open your private tour','Abrir tu tour privado') : L(EN.start, ES.start);
+  n.hidden = !r; if (r) n.textContent = L(`Prepared for ${P.who}. It opens once and stays open for ${P.min} minutes.`, `Preparado para ${P.who}. Se abre una sola vez y dura ${P.min} minutos.`);
+}
+async function passInit() {
+  const s = keep.get();
+  try {
+    if (s) { const r = await rpc('tour_sesion', { sesion_id:s }); if (r.ok) { grant(r); passUI(); return; } keep.set(''); }
+    if (P.pass) { const r = await rpc('tour_ver', { pase:P.pass }); P.who = r.empresa; P.min = r.minutos; P.state = r.ok ? 'ready' : 'used'; }
+  } catch { if (P.pass) P.state = 'error'; }
+  passUI();
+}
+
 /* ---------- idioma ---------- */
 function speak() {
   const D = lang === 'es' ? ES : EN; document.documentElement.lang = lang;
@@ -240,8 +288,8 @@ function speak() {
   document.querySelectorAll('[data-t-aria]').forEach(e => D[e.dataset.tAria] && e.setAttribute('aria-label', D[e.dataset.tAria]));
   document.querySelectorAll('[data-t-alt]').forEach(e => { if (D[e.dataset.tAlt]) e.alt = D[e.dataset.tAlt]; });
   const b = $('#lang'); b.textContent = lang === 'es' ? 'EN' : 'ES'; b.setAttribute('aria-label', lang === 'es' ? 'Switch to English' : 'Cambiar a español');
-  $('#wa').href = 'https://wa.me/584248831167?text=' + encodeURIComponent(L('Hi Qiu, I saw Casa Maresol and want a 3D tour for my rental. My listing: ', 'Hola Qiu, vi Casa Maresol y quiero un tour 3D para mi propiedad. Mi anuncio: '));
-  pins(); ui(); if (S.on) spots(); cal();
+  $('#wa').href = 'https://wa.me/584248831167?text=' + encodeURIComponent(L('Hi Qiu, I saw Casa Maresol and want the $799 Christmas price for my rental. My listing: ', 'Hola Qiu, vi Casa Maresol y quiero el precio de Navidad de US$799 para mi propiedad. Mi anuncio: '));
+  pins(); ui(); passUI(); tick(); if (S.on) spots(); cal();
 }
 $('#lang').onclick = () => { lang = lang === 'es' ? 'en' : 'es'; speak(); };
 
@@ -249,6 +297,7 @@ $('#lang').onclick = () => { lang = lang === 'es' ? 'en' : 'es'; speak(); };
 addEventListener('resize', size); new IntersectionObserver(e => { seen = e[0].isIntersecting; dirty = true; }).observe(stage);
 speak(); size(); requestAnimationFrame(frame);
 const h = location.hash.slice(1);
-if (gl) show('living', 'day').then(() => { if (ROOMS[h]) enter(h); }); else stage.classList.add('nogl');
+const ready = passInit();
+if (gl) show('living', 'day').then(() => ready).then(() => { if (ROOMS[h] && open()) enter(h); }); else stage.classList.add('nogl');
 window.__tour = { S, enter, exit, show };
 })();
