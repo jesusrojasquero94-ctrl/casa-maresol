@@ -94,7 +94,15 @@ export async function crearTour({ canvas, base, fondo, tinte, onFrame, onNodo, o
   }
 
   /* ---------- texturas ---------- */
-  const tex = src => fetch(src).then(r => { if (!r.ok) throw r.status; return r.blob(); }).then(b => createImageBitmap(b, { colorSpaceConversion: 'none' })).then(im => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, im); return [t, im.width, im]; });
+  const tex = src => fetch(src).then(r => { if (!r.ok) throw r.status; return r.blob(); }).then(b => createImageBitmap(b, { colorSpaceConversion: 'none' })).then(im => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, im); return [t, im.width, im]; });
+  // las 4K suben por franjas, una por cuadro, para que nada se trabe
+  const cuadroSig = () => new Promise(r => requestAnimationFrame(() => r()));
+  async function texFranjas(src) {
+    const r = await fetch(src); if (!r.ok) throw r.status; const im = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none' }), t = gl.createTexture(), w = im.width, h = im.height, F = 128;
+    gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); par(0, 1);
+    for (let y = 0; y < h; y += F) { const tr = await createImageBitmap(im, 0, y, w, Math.min(F, h - y)); await cuadroSig(); if (tareas.size) while (tareas.size) await cuadroSig(); gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, gl.RGBA, gl.UNSIGNED_BYTE, tr); tr.close(); }
+    im.close(); return t;
+  }
   const par = (mip, wrap) => { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap ? gl.REPEAT : gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); };
   const plana = (r, g, b) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([r, g, b])); par(0, 0); return t; };
   const gris = plana(150, 146, 140); let mD = gris, mN = gris, sucio = true, listoAtlas;
@@ -106,7 +114,7 @@ export async function crearTour({ canvas, base, fondo, tinte, onFrame, onNodo, o
   const cache = {}, zc = {};
   const ent = (k, l) => cache[k + '-' + l] ??= { id: k + '-' + l, t: null, hi: false, usado: 0 };
   function baja(k, l) { const c = ent(k, l); return c.p ??= tex(`${base}pano/${c.id}-s.webp`).then(([t, , im]) => { par(0, 1); im.close(); if (c.hi) gl.deleteTexture(t); else c.t = t; sucio = true; }).catch(e => { c.p = null; throw e; }); }
-  function alta(k, l) { const c = ent(k, l); c.usado = performance.now(); if (c.hi || c.q || ahorro || maxTex < 4096) return c.q; return c.q = tex(`${base}pano/${c.id}.webp`).then(([t, , im]) => { par(0, 1); im.close(); if (c.t) gl.deleteTexture(c.t); c.t = t; c.hi = true; c.q = null; sucio = true; podar(); }).catch(() => { c.q = null; }); }
+  function alta(k, l) { const c = ent(k, l); c.usado = performance.now(); if (c.hi || c.q || ahorro || maxTex < 4096) return c.q; return c.q = texFranjas(`${base}pano/${c.id}.webp`).then(t => { if (c.t) gl.deleteTexture(c.t); c.t = t; c.hi = true; c.q = null; sucio = true; podar(); }).catch(() => { c.q = null; }); }
   function podar() { const v = Object.values(cache).filter(c => c.hi && ![S.A, S.B].some(k => c.id === k + '-day' || c.id === k + '-sunset')).sort((a, b) => a.usado - b.usado); while (v.length > (movil ? 0 : 3)) { const c = v.shift(); gl.deleteTexture(c.t); c.t = null; c.hi = false; c.p = null; baja(...c.id.split('-')).catch(() => {}); } }
   const fbo = gl.createFramebuffer(), rb = gl.createRenderbuffer(), ZS = movil ? 384 : 640; gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, ZS, ZS);
   function prof(k) {                         // mapa de distancias desde cada punto de vista: decide qué ve y qué no
@@ -123,7 +131,7 @@ export async function crearTour({ canvas, base, fondo, tinte, onFrame, onNodo, o
   const xs = KEYS.map(k => NOD[k][0]), ys = KEYS.map(k => NOD[k][1]); const bx = [Math.min(...xs) - 3, Math.max(...xs) + 3], byy = [Math.min(...ys) - 2.5, Math.max(...ys) + 2.5]; const CX = (Math.max(lo[0], bx[0]) + Math.min(hi[0], bx[1])) / 2, CY = (Math.max(lo[1], byy[0]) + Math.min(hi[1], byy[1])) / 2, RAY = Math.hypot(Math.min(hi[0], bx[1]) - Math.max(lo[0], bx[0]), Math.min(hi[1], byy[1]) - Math.max(lo[1], byy[0])) / 2;
   let ofx = 0, ofy = 0, W = 1, Hh = 1, tx = 1, ty = 1, vp = new Float32Array(16), cam = { p: [0, 0, 0], f: [0, 1, 0] };
   const f0 = hex(fondo[0]), f1 = hex(fondo[1]), tn = hex(tinte);
-  function medir() { const d = Math.min(devicePixelRatio || 1, movil ? 1.75 : 2); W = canvas.clientWidth; Hh = canvas.clientHeight; const w = Math.max(1, Math.round(W * d)), h = Math.max(1, Math.round(Hh * d)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } sucio = true; }
+  let cal = 1, lentos = 0; function medir() { const d = Math.min(devicePixelRatio || 1, movil ? 1.75 : 2) * cal; W = canvas.clientWidth; Hh = canvas.clientHeight; const w = Math.max(1, Math.round(W * d)), h = Math.max(1, Math.round(Hh * d)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } sucio = true; }
   const orbita = () => { const asp = W / Hh, dist = RAY / Math.tan(17 * RAD) / Math.min(1.12, Math.max(.52, asp * .82)) * .8 * S.d, f = fwd(S.az + 180, -S.el); return { f, p: [CX + S.cx - f[0] * dist, CY + S.cy - f[1] * dist, .8 - f[2] * dist], fov: 34, dist }; };
   function camara() {                        // m: 0 dentro, 1 maqueta. El vuelo mezcla ambas.
     const k = S.vuelo ?? S.m, a = { p: S.p, f: fwd(S.lon, S.lat), fov: S.fov }, b = orbita(), asp = W / Hh; let e = k;
@@ -160,7 +168,8 @@ export async function crearTour({ canvas, base, fondo, tinte, onFrame, onNodo, o
     if (Math.abs(S.vx) + Math.abs(S.vy) > .004) { if (S.m > .5) { S.az += S.vx * dt; S.el = clamp(S.el + S.vy * dt, 12, 86); } else { S.lon += S.vx * dt; S.lat = clamp(S.lat + S.vy * dt, -74, 74); } const f = Math.pow(.9945, dt); S.vx *= f; S.vy *= f; vivo = true; }
     if (S.gira && S.m > .5 && !calm) { S.az += dt * S.gira; vivo = true; }
     if (S.on && S.m < .5 && !calm) vivo = true;
-    if (!vivo) return; sucio = false; dibuja(now); onFrame && onFrame(S, now);
+    if (!vivo) { lentos = 0; return; } if (dt > 34) { if (++lentos > 24 && cal > .5) { cal *= .8; lentos = 0; medir(); } } else lentos = Math.max(0, lentos - 2);
+    sucio = false; dibuja(now); onFrame && onFrame(S, now);
   }
   function luces() { return S.lum < .02 ? ['day'] : S.lum > .98 ? ['sunset'] : ['day', 'sunset']; }
   function nitido() { for (const l of luces()) alta(S.B, l); }
@@ -179,12 +188,13 @@ export async function crearTour({ canvas, base, fondo, tinte, onFrame, onNodo, o
       const uno = r.length === 1, c = uno ? ease : i === 0 ? t => t * t * (1.6 - .6 * t) : ult ? t => 1 - Math.pow(1 - t, 2) : t => t;
       if (!await paso(q, (420 + L * (uno ? 300 : 210)) * lento, c, me)) return false; onNodo && onNodo(q);
     }
-    nitido(); for (const n of Object.keys(vec[k])) luces().forEach(l => baja(n, l).catch(() => {})); return true;
+    nitido(); prepara(k); for (const n of Object.keys(vec[k])) luces().forEach(l => baja(n, l).catch(() => {})); return true;
   }
+  let prep = 0; async function prepara(k) { const me = ++prep; for (const n of Object.keys(vec[k])) { if (zc[n]) continue; await new Promise(r => setTimeout(r, 160)); while (tareas.size) await cuadroSig(); if (me !== prep) return; prof(n); } }
   async function vuela(a, ms = 1900) {       // a: 1 sale a la maqueta, 0 entra
     ++turno; corta('anda'); corta('vuelo'); if (S.t > 0) { const k = S.t > .5 ? S.B : S.A; S.A = S.B = k; S.t = 0; S.p = pos(k); } S.B = S.A; S.cur = null; const m0 = S.vuelo ?? S.m;
     if (!a) await Promise.all(luces().map(l => baja(S.A, l).catch(() => {})));
-    const ok = await anima(ms, t => { S.vuelo = mix(m0, a, ease(t)); S.m = smooth(.02, .3, S.vuelo); }, 'vuelo'); if (ok) { S.m = a; S.vuelo = null; sucio = true; if (!a) nitido(); } return ok;
+    const ok = await anima(ms, t => { S.vuelo = mix(m0, a, ease(t)); S.m = smooth(.02, .3, S.vuelo); }, 'vuelo'); if (ok) { S.m = a; S.vuelo = null; sucio = true; if (!a) { nitido(); prepara(S.A); } } return ok;
   }
   let luzT; function luz(x) { S.lum = clamp(x); for (const l of luces()) for (const k of new Set([S.A, S.B])) baja(k, l).catch(() => {}); clearTimeout(luzT); luzT = setTimeout(() => S.m < .5 && nitido(), 260); sucio = true; }
   function haciaPunto(h) {                   // clic: el punto de vista que mejor acerca a donde se tocó
