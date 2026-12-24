@@ -33,7 +33,7 @@ jobs:
           import glob,os
           from PIL import Image
           for f in glob.glob('*.png'):
-              im=Image.open(f); im.save(f[:-4]+'.webp',quality=88,method=5); os.remove(f)
+              im=Image.open(f); im.save(f[:-4]+'.webp',quality=84,method=5); os.remove(f)
           P
           ls -la; git init -q; git checkout -q -b "r/$N"; git add -A; git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "$N"
           git push -qf "https://x-access-token:$GH@github.com/$GITHUB_REPOSITORY" "r/$N"

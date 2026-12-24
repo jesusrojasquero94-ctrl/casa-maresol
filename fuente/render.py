@@ -14,7 +14,7 @@ if a.que in('planta',):
     x0,x1,y0,y1=min(q.x for q in pts)-.4,max(q.x for q in pts)+.4,min(q.y for q in pts)-.4,max(q.y for q in pts)+.4
     for o in bpy.data.objects:
         if o.get('tag') in('techo','lejos') or o.name.split('.')[0] in('fronda','tron','coco','sot','harb','copa','ramg','perl','perv','jz','harc','gui','gub','sue','col','colgante','aro','cab','cb','flo_','far','fb','fc','fr_','ar','arl','arc_','bol','gv','gb','gl','glc','glb','viga','dut','duc','sot','som'): o.visible_camera=False
-    c=cam('planta',((x0+x1)/2,(y0+y1)/2,A.H-.02),(0,0,0)); c.type='ORTHO'; W=x1-x0; Hh=y1-y0; c.ortho_scale=max(W,Hh); sc.view_settings.exposure=ex[1 if noche else 0]-.25; w=2048 if W>=Hh else int(2048*W/Hh); h=int(w*Hh/W); tirar('planta',w//2*2,h//2*2); open(f'{a.salida}/{a.casa}-planta.txt','w').write(f'{x0} {x1} {y0} {y1}')
+    c=cam('planta',((x0+x1)/2,(y0+y1)/2,min(2.08,A.H-.02)),(0,0,0)); c.type='ORTHO'; W=x1-x0; Hh=y1-y0; c.ortho_scale=max(W,Hh); sc.view_settings.exposure=ex[1 if noche else 0]-.25; w=2048 if W>=Hh else int(2048*W/Hh); h=int(w*Hh/W); tirar('planta',w//2*2,h//2*2); open(f'{a.salida}/{a.casa}-planta.txt','w').write(f'{x0} {x1} {y0} {y1}')
 else:
     for k in (nodos if a.que in('previa','todos') else a.que.split(',')):
         v=nodos[k]; expo(v)
