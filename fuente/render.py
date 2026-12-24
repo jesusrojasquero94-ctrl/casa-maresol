@@ -10,10 +10,10 @@ def cam(nm,loc,rot):
     c=bpy.data.cameras.new(nm); o=bpy.data.objects.new(nm,c); sc.collection.objects.link(o); o.location=loc; o.rotation_euler=rot; c.clip_end=20000; c.clip_start=.02; sc.camera=o; return c
 def expo(v): e=len(v)>4; sc.view_settings.exposure=ex[(2 if e else 0)+(1 if noche else 0)]
 if a.que in('planta',):
-    P=[o for o in bpy.data.objects if o.type in('MESH','CURVE') and o.name.split('.')[0] in('piso','terr')]; pts=[o.matrix_world@Vector(c) for o in P for c in o.bound_box]
+    bpy.context.view_layer.update(); sc.render.film_transparent=True; sc.render.image_settings.color_mode='RGBA'; P=[o for o in bpy.data.objects if o.type in('MESH','CURVE') and o.name.split('.')[0] in('piso','terr')]; pts=[o.matrix_world@Vector(c) for o in P for c in o.bound_box]
     x0,x1,y0,y1=min(q.x for q in pts)-.4,max(q.x for q in pts)+.4,min(q.y for q in pts)-.4,max(q.y for q in pts)+.4
     for o in bpy.data.objects:
-        if o.get('tag') in('techo','lejos') or o.name.split('.')[0] in('fronda','tron','coco','sot','harb','copa','ramg','perl','perv','jz','harc','gui','gub'): o.visible_camera=False
+        if o.get('tag') in('techo','lejos') or o.name.split('.')[0] in('fronda','tron','coco','sot','harb','copa','ramg','perl','perv','jz','harc','gui','gub','sue','col','colgante','aro','cab','cb','flo_','far','fb','fc','fr_','ar','arl','arc_','bol','gv','gb','gl','glc','glb','viga','dut','duc','sot','som'): o.visible_camera=False
     c=cam('planta',((x0+x1)/2,(y0+y1)/2,A.H-.02),(0,0,0)); c.type='ORTHO'; W=x1-x0; Hh=y1-y0; c.ortho_scale=max(W,Hh); sc.view_settings.exposure=ex[1 if noche else 0]-.25; w=2048 if W>=Hh else int(2048*W/Hh); h=int(w*Hh/W); tirar('planta',w//2*2,h//2*2); open(f'{a.salida}/{a.casa}-planta.txt','w').write(f'{x0} {x1} {y0} {y1}')
 else:
     for k in (nodos if a.que in('previa','todos') else a.que.split(',')):

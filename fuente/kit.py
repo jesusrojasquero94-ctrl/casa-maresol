@@ -86,7 +86,7 @@ def agua(name,c1,c2,esc,bump,rough=.05,espuma=None):
 def agua_piscina(noche):
     """Superficie de piscina: deja ver el fondo con tinte turquesa y refleja el cielo."""
     m,t,out=new_mat('piscina'); m['col']='4FB9B4'; L=t.links.new; g=N(t,'ShaderNodeNewGeometry'); n=N(t,'ShaderNodeTexNoise'); n.inputs['Scale'].default_value=2.6; n.inputs['Detail'].default_value=3; n.inputs['Distortion'].default_value=1; L(g.outputs['Position'],n.inputs['Vector']); b=N(t,'ShaderNodeBump'); b.inputs['Strength'].default_value=.35; b.inputs['Distance'].default_value=.05; L(n.outputs[0],b.inputs['Height'])
-    tr=N(t,'ShaderNodeBsdfTransparent'); tr.inputs[0].default_value=(.52,.87,.88,1); gl=N(t,'ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value=.02; L(b.outputs[0],gl.inputs['Normal']); f=N(t,'ShaderNodeFresnel'); f.inputs[0].default_value=1.33; L(b.outputs[0],f.inputs['Normal']); ms=N(t,'ShaderNodeMixShader'); L(f.outputs[0],ms.inputs[0]); L(tr.outputs[0],ms.inputs[1]); L(gl.outputs[0],ms.inputs[2]); L(ms.outputs[0],out.inputs[0]); return m
+    tr=N(t,'ShaderNodeBsdfTransparent'); tr.inputs[0].default_value=(.66,.95,.96,1); gl=N(t,'ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value=.02; L(b.outputs[0],gl.inputs['Normal']); f=A.schlick(t,.03,.8); ms=N(t,'ShaderNodeMixShader'); L(f,ms.inputs[0]); L(tr.outputs[0],ms.inputs[1]); L(gl.outputs[0],ms.inputs[2]); L(ms.outputs[0],out.inputs[0]); return m
 def piel(name,c): return princ(name,c,.45,bump=(90,.12,.002))
 
 BASE=dict(pared='F1ECE3',techo='F6F3EC',acento='2C6660',zocalo='F7F4EE',metal=('C79A4B',.24),marco=('2A2C2B',.35),
@@ -130,7 +130,7 @@ def muro(a,b,huecos=(),t=.14,z1=None,mat=None,zoc=(1,1)):
             elif h[3]<z1-1e-3: _seg(a,b,h[0],h[1],h[3],z1,t,mat)
             if k=='marco':
                 for e in (h[0]+.02,h[1]-.02): _seg(a,b,e-.022,e+.022,h[2],h[3],t+.03,M.oak,0,'mrc')
-                _seg(a,b,h[0],h[1],h[3]-.045,h[3],t+.03,M.oakx if abs(a[1]-b[1])<1e-6 else M.oaky,0,'mrc')
+                _seg(a,b,h[0],h[1],h[3]-.045,h[3]+.003,t+.036,M.oakx if abs(a[1]-b[1])<1e-6 else M.oaky,0,'mrc')
         d=max(d,h[1])
 def _pt(a,b,d,z,off):
     L=math.dist(a,b); ux,uy=(b[0]-a[0])/L,(b[1]-a[1])/L; return (a[0]+ux*d-uy*off,a[1]+uy*d+ux*off,z)
@@ -156,9 +156,9 @@ def cornisa_led(x0,x1,y0,y1,w=.38):
     for a in ((x0+w+.02,x1-w-.02,y0+w+.01,y0+w+.035),(x0+w+.02,x1-w-.02,y1-w-.035,y1-w-.01),(x0+w+.01,x0+w+.035,y0+w,y1-w),(x1-w-.035,x1-w-.01,y0+w,y1-w)): box('led',*a,H-.05,H-.03,M.led,tag='techo')
 def vigas(x0,x1,ys,mat=None,h=.2,w=.14):
     for y in ys: box('viga',x0,x1,y-w/2,y+w/2,A.H-h,A.H,mat or M.oakx,.006,2,tag='techo')
-def panel(a,b,z0,z1,mat,lado=1,e=.012,nm='panel'): return _seg(a,b,0,math.dist(a,b),z0,z1,e,mat,lado*e/2,nm)
+def panel(a,b,z0,z1,mat,lado=1,e=.012,nm='panel'): return _seg(a,b,0,math.dist(a,b),z0,z1,2*e,mat,0,nm)
 def listones(a,b,z0,z1,mat=None,lado=1,paso=.055,w=.032,e=.03,fondo=None):
-    Lg=math.dist(a,b); panel(a,b,z0,z1,fondo or M.black,lado,.006); n=int(Lg/paso); mat=mat or M.oak
+    lado*=_sg(a,b); Lg=math.dist(a,b); panel(a,b,z0,z1,fondo or M.black,lado,.006); n=int(Lg/paso); mat=mat or M.oak
     for i in range(n): d=(i+.5)*Lg/n; _seg(a,b,d-w/2,d+w/2,z0,z1,e,mat,lado*(e/2+.006),'liston')
 def molduras(a,b,n,z0=.25,z1=2.3,lado=1,mat=None):
     Lg=math.dist(a,b); w=Lg/n
@@ -167,7 +167,9 @@ def molduras(a,b,n,z0=.25,z1=2.3,lado=1,mat=None):
         for (u,v,s,t) in ((p,q,z0,z0+.03),(p,q,z1-.03,z1),(p,p+.03,z0,z1),(q-.03,q,z0,z1)): _seg(a,b,u,v,s,t,.02,mat or M.wall,lado*.01,'mold')
 def puerta(a,b,d0,d1,mat=None,alto=2.25,lado=1):
     _seg(a,b,d0+.03,d1-.03,.005,alto-.04,.045,mat or M.walnutz,0,'puerta'); _seg(a,b,d1-.13,d1-.115,.95,1.2,.05,M.brass,lado*.05,'pomo')
+def _sg(a,b): return -1 if abs(a[0]-b[0])<1e-6 else 1
 def cuadro(a,b,d0,d1,z0,z1,mat,lado=1,marco=None):
+    lado*=_sg(a,b)
     _seg(a,b,d0,d1,z0,z1,.03,marco or M.oak,lado*.015,'cu'); _seg(a,b,d0+.02,d1-.02,z0+.02,z1-.02,.033,M.trim,lado*.0165,'cu'); k=min(.09,(d1-d0)*.09)
     o=_seg(a,b,d0+k,d1-k,z0+k,z1-k,.036,mat,lado*.018,'lienzo'); return o
 def alfombra(x,y,sx,sy,mat,z=0,redonda=False,rz=0):
@@ -274,7 +276,7 @@ def sofa_curvo(rad=2.0,ang=1.5,mat=None,coj=None):
     for i in range(n):
         for k in range(K): p=i*K+k; q=i*K+(k+1)%K; f.append((p,q,q+K,p+K))
     f+=[tuple(range(K-1,-1,-1)),tuple(n*K+k for k in range(K))]; o=mesh('scv',v,f,m,True); s=o.modifiers.new('s','SUBSURF'); s.levels=1; s.render_levels=2
-    for u,mt in zip((-.72,-.45,.6),coj or (M.coralf,M.cream,M.mustard)): a=pi/2+u*ang/2; r=rad-.45; cushion('coj',.48,.46,.17,(r*math.cos(a),r*math.sin(a)-rad+.5,.66),mt,rot=(1.2,0,a-pi/2),puff=.75,pinch=.7)
+    for u,mt in zip((-.76,-.36,.62),coj or (M.coralf,M.cream,M.mustard)): a=pi/2+u*ang/2; r=rad-.45; cushion('coj',.48,.46,.17,(r*math.cos(a),r*math.sin(a)-rad+.5,.66),mt,rot=(1.2,0,a-pi/2),puff=.75,pinch=.7)
 def mesa_centro(tipo='tambores',m1=None,m2=None):
     a,b=m1 or M.green,m2 or M.walnutz
     if tipo=='tambores': cyl('mc1',.46,.02,.36,0,0,a,64,bev=.012); cyl('mc2',.3,.02,.27,-.62,-.32,b,56,bev=.012); zt=libros(.12,-.1,.36,3,rz=.4); jarron(.12,-.1,zt,2,M.ceramc,.55); jarron(-.16,.2,.36,0,M.ceram,.85); ramas(-.16,.2,.6,.5,8)
@@ -408,7 +410,7 @@ def piscina(x0,x1,y0,y1,noche,z=0,prof=1.3,tile=None,borde=None):
     for a in ((x0-.1,x0,y0-.1,y1+.1),(x1,x1+.1,y0-.1,y1+.1),(x0,x1,y0-.1,y0),(x0,x1,y1,y1+.1)): box('pim',*a,zf,z-.03,t)
     for a in ((x0-.35,x0+.02,y0-.35,y1+.35),(x1-.02,x1+.35,y0-.35,y1+.35),(x0,x1,y0-.35,y0+.02),(x0,x1,y1-.02,y1+.35)): box('pib',*a,z-.05,z+.025,b,.008,2)
     for i in range(3): box('pie',x0,x0+1.5,y0,y0+.35*(3-i),zf,z-.3*(3-i)+.0 if False else zf+(prof-.25)*(i+1)/3.3,t)
-    w=box('agu',x0+e/2,x1-e/2,y0+e/2,y1-e/2,z-.1,z-.09,agua_piscina(noche)); 
+    w=mesh('agu',[(x0,y0,z-.09),(x1,y0,z-.09),(x1,y1,z-.09),(x0,y1,z-.09)],[(0,1,2,3)],agua_piscina(noche))
     if noche:
         lz=emis('luzp','BFF3FF',30)
         for x in (x0+(x1-x0)*.25,x0+(x1-x0)*.75): cyl('lzp',.09,0,.01,0,0,lz,24).rotation_euler=(pi/2,0,0); D.objects[-1] if False else None; bpy.context.scene.collection.objects[-1].location=(x,y0+.012,z-.62)
@@ -438,22 +440,35 @@ def palmera(x,y,z,h=6,L=2.3,n=17,inc=.35):
     [bpy_s('coco',.11,(T[0]+.18*math.cos(k*2.1),T[1]+.18*math.sin(k*2.1),T[2]-.12),M.trunk) for k in range(3)]
 def seto(x0,x1,y0,y1,z,h,dens=130,mat=None):
     """Seto de hojas; para el visor se exporta solo la caja."""
-    b=box('seto',x0+.06,x1-.06,y0+.06,y1-.06,z,z+h-.06,mat or M.leaf2); v,f=leaf_mesh(.13,.075,.15,.6,3); m=D.meshes.new('hset'); m.from_pydata(v,[],f); m.materials.append(M.leaf2); m2=m.copy(); m2.materials.clear(); m2.materials.append(M.leaf)
+    b=box('seto',x0+.06,x1-.06,y0+.06,y1-.06,z,z+h-.06,mat or M.leaf2); v,f=leaf_mesh(.17,.1,.15,.6,3); m=D.meshes.new('hset'); m.from_pydata(v,[],f); m.materials.append(M.leaf2); m2=m.copy(); m2.materials.clear(); m2.materials.append(M.leaf)
     A_=2*(x1-x0+y1-y0)*h+(x1-x0)*(y1-y0); 
-    for i in range(int(min(2600,A_*dens))):
+    for i in range(int(min(5200,A_*dens*1.5))):
         q=R.random()*A_; t=(x1-x0)*(y1-y0)
         if q<t: p=(R.uniform(x0,x1),R.uniform(y0,y1),z+h-.05); r=(R.uniform(.1,1),0,R.random()*6.28)
         elif R.random()<(x1-x0)/(x1-x0+y1-y0): s=R.choice((0,1)); p=(R.uniform(x0,x1),(y0,y1)[s]+(.04,-.04)[s],z+R.random()*h); r=(R.uniform(-1,.5),0,(pi,0)[s]+R.uniform(-.9,.9))
         else: s=R.choice((0,1)); p=((x0,x1)[s]+(.04,-.04)[s],R.uniform(y0,y1),z+R.random()*h); r=(R.uniform(-1,.5),0,(pi/2,-pi/2)[s]+R.uniform(-.9,.9))
-        o=link(D.objects.new('hset',m if R.random()<.7 else m2)); o.location=p; o.rotation_euler=r; o['tag']='noexp'; o.scale=(R.uniform(.7,1.4),)*3
+        o=link(D.objects.new('hset',m if R.random()<.35 else m2)); o.location=p; o.rotation_euler=r; o['tag']='noexp'; o.scale=(R.uniform(.7,1.4),)*3
 def arbol(x,y,z,h=5,r=2.2):
     """Arbol de copa ancha (hojas como laminas)."""
     tube('tron',[(x,y,z),(x+.1,y,z+h*.35),(x,y+.1,z+h*.6)],.16,M.trunk)
     for k in range(6): a=k*1.05; tube('ramg',[(x,y,z+h*.4),(x+r*.55*math.cos(a),y+r*.55*math.sin(a),z+h*.8)],.06,M.trunk)
     v,f=leaf_mesh(.26,.15,.15,.6,3); m=D.meshes.new('harb'); m.from_pydata(v,[],f); m.materials.append(M.leaf if R.random()<.5 else M.leaf2)
-    for i in range(1300):
-        a=R.random()*6.28; u=R.uniform(-1,1); q=R.uniform(.72,1.0); s=math.sqrt(1-u*u); o=link(D.objects.new('harb',m)); o.location=(x+r*q*s*math.cos(a),y+r*q*s*math.sin(a),z+h*.82+r*.5*q*u); o.rotation_euler=(R.uniform(-1,1),R.uniform(-1,1),R.random()*6.28); o.scale=(R.uniform(.8,1.5),)*3; o['tag']='noexp'
-    bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=2,radius=r*.8); me=D.meshes.new('copa'); bm.to_mesh(me); bm.free(); me.materials.append(M.leaf2); o=link(D.objects.new('copa',me)); o.location=(x,y,z+h*.82); o.scale=(1,1,.5)
+    for i in range(2300):
+        a=R.random()*6.28; u=R.uniform(-1,1); q=R.uniform(.55,1.0); s=math.sqrt(1-u*u); o=link(D.objects.new('harb',m)); o.location=(x+r*q*s*math.cos(a),y+r*q*s*math.sin(a),z+h*.82+r*.5*q*u); o.rotation_euler=(R.uniform(-1,1),R.uniform(-1,1),R.random()*6.28); o.scale=(R.uniform(.8,1.5),)*3; o['tag']='noexp'
+    bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=2,radius=r*.62); me=D.meshes.new('copa'); bm.to_mesh(me); bm.free(); me.materials.append(M.leaf2); o=link(D.objects.new('copa',me)); o.location=(x,y,z+h*.82); o.scale=(1,1,.5)
+def pasto(x0,x1,y0,y1,z,n=2600):
+    """Matas de cesped repetidas sobre el suelo verde."""
+    ms=[]
+    for q in range(3):
+        v,f=[],[]
+        for i in range(70):
+            a=R.random()*6.28; r=.2*R.random()**.5; x,y=r*math.cos(a),r*math.sin(a); h=R.uniform(.03,.07); t=R.random()*6.28; w=.004; dx,dy=R.gauss(0,.02),R.gauss(0,.02); b=len(v); v+=[(x-w*math.cos(t),y-w*math.sin(t),0),(x+w*math.cos(t),y+w*math.sin(t),0),(x+dx,y+dy,h)]; f.append((b,b+1,b+2))
+        m=D.meshes.new('pst'); m.from_pydata(v,[],f); m.materials.append(M.leaf if q else M.leaf2); ms.append(m)
+    for i in range(n): o=link(D.objects.new('pst',R.choice(ms))); o.location=(R.uniform(x0,x1),R.uniform(y0,y1),z); o.rotation_euler=(0,0,R.random()*6.28); o.scale=(R.uniform(.8,1.3),)*3; o['tag']='noexp'
+def suelo(x0,x1,y0,y1,z,mat,G=900):
+    """Terreno alrededor de un hueco (para no cortar piscinas)."""
+    for a in ((-G,G,-G,y0),(-G,G,y1,G),(-G,x0,y0,y1),(x1,G,y0,y1)):
+        if a[1]>a[0] and a[3]>a[2]: mesh('sue',[(a[0],a[2],z),(a[1],a[2],z),(a[1],a[3],z),(a[0],a[3],z)],[(0,1,2,3)],mat)
 def mata(x,y,z,h=.8,n=9): monstera(x,y,z,h,n,R.choice((M.leaf,M.leaf2)),big=1.3)
 
 # ---------------------------------------------------------------- vistas (se marcan 'lejos': no van en la maqueta)
@@ -470,25 +485,32 @@ def torres(noche):
         if noche:
             g=N(t,'ShaderNodeSeparateColor'); L(br.outputs['Color'],g.inputs[0]); a=N(t,'ShaderNodeMath',operation='GREATER_THAN'); a.inputs[1].default_value=1-frac; L(g.outputs[0],a.inputs[0]); i=N(t,'ShaderNodeMath',operation='SUBTRACT'); i.inputs[0].default_value=1; L(br.outputs['Fac'],i.inputs[1]); u=N(t,'ShaderNodeMath',operation='MULTIPLY'); L(a.outputs[0],u.inputs[0]); L(i.outputs[0],u.inputs[1]); q=N(t,'ShaderNodeMath',operation='MULTIPLY'); q.inputs[1].default_value=.5; L(u.outputs[0],q.inputs[0]); p.inputs['Emission Color'].default_value=hexc('FFCF8F'); L(q.outputs[0],p.inputs['Emission Strength']); m.cycles.emission_sampling='NONE'
         L(p.outputs[0],out.inputs[0]); return m
-    return [f('t0','EDE8DE','3E5C66',.42),f('t1','C9D0CF','46656F',.38,3.2,3.3,.3),f('t2','E9D9CC','3E5560',.45,5.5,3.4,.8),f('t3','8FA6AC','55757F',.4,2.6,3.6,.16),f('t4','F2EFE8','4B6C74',.36,7,3.3,1.0)]
+    return [f('t0','E4DED2','4A666F',.42,9.5,3.5,.42),f('t1','AEB9BB','4E6D78',.38,2.4,3.6,.14),f('t2','DCC9B8','46606B',.45,14,3.4,.5),f('t3','7E989F','5E7F8A',.4,1.9,3.7,.1),f('t4','EFEAE0','54747D',.36,24,3.4,.62),f('t5','9FAFB2','3F5C68',.4,1.6,7.2,.12)]
 def vista_ciudad(noche,z,seed=3,frente=70,bahia=900):
     """Ciudad alta: torres cercanas, calles y la bahia detras."""
     Q=random.Random(seed); T=torres(noche); v=princ('verde','4C7340',.95); c=princ('calle','4A4C4E',.9); ac=princ('acera','A7A49C',.9)
     with lejos():
-        mesh('suelo',[(-3000,-200,z),(3000,-200,z),(3000,bahia,z),(-3000,bahia,z)],[(0,1,2,3)],ac); mesh('mar',[(-9000,bahia,z-1),(9000,bahia,z-1),(9000,9000,z-1),(-9000,9000,z-1)],[(0,1,2,3)],agua('mar','0E4A5C' if not noche else '0B2230','3B9AA0' if not noche else '1A3E4C',.05,1.5,.1))
-        for y in range(40,int(bahia),95): box('cal',-3000,3000,y-8,y+8,z,z+.2,c)
-        for x in range(-1400,1500,110): box('cal',x-8,x+8,-100,bahia,z,z+.21,c)
+        mesh('suelo',[(-3000,-3000,z),(3000,-3000,z),(3000,bahia,z),(-3000,bahia,z)],[(0,1,2,3)],ac); mesh('mar',[(-9000,bahia,z-1),(9000,bahia,z-1),(9000,9000,z-1),(-9000,9000,z-1)],[(0,1,2,3)],agua('mar','0E4A5C' if not noche else '0B2230','3B9AA0' if not noche else '1A3E4C',.05,1.5,.1))
+        for y in range(-720,int(bahia),95): box('cal',-3000,3000,y-8,y+8,z,z+.2,c)
+        for x in range(-1400,1500,110): box('cal',x-8,x+8,-900,bahia,z,z+.21,c)
         for ix in range(-13,14):
-            for iy in range(0,int((bahia-60)/95)):
+            for iy in range(-8,int((bahia-60)/95)):
                 x=ix*110+Q.uniform(-14,14); y=40+iy*95+47+Q.uniform(-10,10); d=math.hypot(x,y); 
-                if y<frente and abs(x)<60: continue
+                if -70<y<frente and abs(x)<62: continue
                 k=Q.random(); hh=Q.uniform(18,60) if k<.45 else Q.uniform(60,140) if k<.8 else Q.uniform(130,230)
                 if abs(x)<95 and y<bahia: hh=min(hh,Q.uniform(12,-z*.45))
                 w,dd=Q.uniform(24,38),Q.uniform(22,36); m=Q.choice(T); box('tor',x-w/2,x+w/2,y-dd/2,y+dd/2,z,z+hh,m)
                 if hh>70: box('torc',x-w*.32,x+w*.32,y-dd*.32,y+dd*.32,z+hh,z+hh+Q.uniform(4,14),Q.choice(T))
                 if Q.random()<.4: box('pod',x-w*.7,x+w*.7,y-dd*.7,y+dd*.7,z,z+Q.uniform(8,15),Q.choice(T))
+        cp=princ('copa','4F7D3E',.95); mc=[]
+        for q in range(3):
+            bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=2,radius=5); [setattr(w_,'co',w_.co*Q.uniform(.8,1.15)) for w_ in bm.verts]; me=D.meshes.new('cp'); bm.to_mesh(me); bm.free(); me.materials.append(cp); mc.append(me)
+        for i in range(3600):
+            if i%2: x=round(Q.uniform(-1300,1300)/110)*110+Q.choice((-11.5,11.5)); y=Q.uniform(-300,bahia-8)
+            else: x=Q.uniform(-1300,1300); y=40+round(Q.uniform(-3,(bahia-60)/95))*95+Q.choice((-11.5,11.5))
+            o=link(D.objects.new('cp',Q.choice(mc))); o.location=(x,y,z+3.2); o.scale=(Q.uniform(.6,1.2),)*3
         for i in range(60): x=Q.uniform(-2600,2600); w=Q.uniform(22,46); hh=Q.uniform(25,130); box('tor',x-w/2,x+w/2,bahia+2100,bahia+2130,z,z+hh,Q.choice(T))
-        mesh('isl',[(-3000,bahia+2060,z+1),(3000,bahia+2060,z+1),(3000,bahia+2200,z+1),(-3000,bahia+2200,z+1)],[(0,1,2,3)],v)
+        mesh('isl',[(-3000,bahia+2000,z+1),(3000,bahia+2000,z+1),(3000,bahia+2400,z+9),(-3000,bahia+2400,z+9)],[(0,1,2,3)],v)
 def vista_canal(noche,z=-1.3,orilla=150):
     """Casas y palmeras al otro lado del agua, con la ciudad al fondo."""
     Q=random.Random(11); T=torres(noche); v=princ('verde','55803F',.95,bump=(.6,1,1.5)); w=princ('casaw','F4F1EA',.7); tj=princ('teja','B5694A',.8); vd=emis('ven','FFCF8F',1.6) if noche else princ('ven','4A6A74',.1)
@@ -508,7 +530,7 @@ def vista_oceano(noche,z,orilla=60):
     """Playa ancha y mar abierto hasta el horizonte."""
     Q=random.Random(5)
     with lejos():
-        mesh('are',[(-4000,-60,z),(4000,-60,z),(4000,orilla+6,z-.6),(-4000,orilla+6,z-.6)],[(0,1,2,3)],M.arena); mesh('mar',[(-12000,orilla,z-.35),(12000,orilla,z-.35),(12000,16000,z-.35),(-12000,16000,z-.35)],[(0,1,2,3)],agua('mar','0B5470' if not noche else '10283A','2FA3AE' if not noche else '2A5662',.25,.5,.09,orilla))
+        mesh('are',[(-4000,-900,z),(4000,-900,z),(4000,orilla+6,z-.6),(-4000,orilla+6,z-.6)],[(0,1,2,3)],M.arena); mesh('mar',[(-12000,orilla,z-.35),(12000,orilla,z-.35),(12000,16000,z-.35),(-12000,16000,z-.35)],[(0,1,2,3)],agua('mar','0B5470' if not noche else '10283A','2FA3AE' if not noche else '2A5662',.25,.5,.09,orilla))
         for i in range(46):
             x=Q.uniform(-150,150); y=Q.uniform(orilla*.35,orilla-8)
             if abs(x)<5 and y<14: continue
@@ -519,9 +541,10 @@ def vista_oceano(noche,z,orilla=60):
 def vista_jardin(noche,x0,x1,y0,y1,z=-.05,arboles=9):
     """Jardin cerrado con cesped, setos, palmeras y copas de los vecinos."""
     Q=random.Random(8)
-    box('ces',x0-1,x1+1,y0,y1+1,z-.1,z,M.cesped); seto(x0,x1,y1-.7,y1,z,2.3); seto(x0-.7,x0,y0,y1,z,2.3); seto(x1,x1+.7,y0,y1,z,2.3)
+    box('ces',x0-1,x1+1,y0,y1+1,z-.1,z,M.cesped); pasto(x0,x1,y0,y1-.6,z,int((x1-x0)*(y1-y0)*22)); seto(x0,x1,y1-.7,y1,z,2.3); seto(x0-.7,x0,y0,y1,z,2.3); seto(x1,x1+.7,y0,y1,z,2.3)
     with lejos():
         mesh('sue',[(-900,-900,z-.12),(900,-900,z-.12),(900,900,z-.12),(-900,900,z-.12)],[(0,1,2,3)],M.cesped); w=princ('casaw','F1ECE2',.7); tj=princ('teja','A9654A',.8)
+        seto(-6,21,-6.6,-6,z,2.3); [arbol(-3+i*6.5,-10-(i%2)*2,z,7,3) for i in range(4)]
         for i in range(9): x=-90+i*23+Q.uniform(-4,4); y=y1+22+Q.uniform(0,10); box('casa',x-7,x+7,y-5,y+5,z,z+4,w); mesh('casat',[(x-8,y-6,z+4),(x+8,y-6,z+4),(x+8,y+6,z+4),(x-8,y+6,z+4),(x-5,y,z+6.4),(x+5,y,z+6.4)],[(0,1,5,4),(1,2,5),(2,3,4,5),(3,0,4)],tj)
         for i in range(arboles): arbol(x0-6+(x1-x0+12)*i/(arboles-1)+Q.uniform(-1.5,1.5),y1+Q.uniform(4,9),z,Q.uniform(6,9),Q.uniform(2.6,3.8))
         for i in range(12): palmera(Q.uniform(x0-25,x1+25),y1+Q.uniform(3,24),z,Q.uniform(8,13),2.8,15)

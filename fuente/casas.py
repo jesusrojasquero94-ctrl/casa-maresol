@@ -1,6 +1,7 @@
 """Las diez propiedades conceptuales. Todas son ficticias y originales de Qiu Agency."""
 from kit import *
 import kit, apto as A
+LEJ={'agua','isla','tor','torc','torl','cp','casa','pte','ptp','bo','mast','vela','vela2'}
 C={}
 def casa(H,exp=(.75,.9,.15,.8)):
     def d(f): C[f.__name__]=dict(f=f,H=H,exp=exp); return f
@@ -18,9 +19,9 @@ def sillas(x,y,pts,f,mats):
         with en(x+dx,y+dy,rz): f(mats[i%len(mats)])
 def ronda(r,n,des=.5): return [(r*math.cos(2*pi*i/n+des),r*math.sin(2*pi*i/n+des),2*pi*i/n+des-pi/2) for i in range(n)]
 def recta(L,W,n): return [(-L/2+L*(i+.5)/n,s*(W/2+.12),0 if s>0 else pi) for s in (1,-1) for i in range(n)]
-def bano(x0,x1,y1,noche,muro_ducha,espejo='arco',L=1.7,n=2,tub=False,patas=False,frente=None,enc=None,izq=False,lav=None):
+def bano(x0,x1,y1,noche,muro_ducha,espejo='arco',L=1.7,n=2,tub=False,patas=False,frente=None,enc=None,izq=False,lav=None,d=1.15):
     """Bano al sur: lavabo e inodoro contra y=0, ducha en un extremo con vidrio."""
-    w=x1-x0; s=-1 if izq else 1; xe=x0 if izq else x1; d=1.15
+    w=x1-x0; s=-1 if izq else 1; xe=x0 if izq else x1
     a,b=sorted((xe,xe-s*d)); panel((a,.075),(b,.075),0,A.H,muro_ducha,1,.02); panel((xe-s*.075,0),(xe-s*.075,y1),0,A.H,muro_ducha,s,.02)
     with en((a+b)/2,.09,pi): ducha()
     kit._seg((xe-s*d,.07),(xe-s*d,1.5),0,1.43,.02,2.15,.01,M.shower,0,'duv'); kit._seg((xe-s*d,.07),(xe-s*d,1.5),1.42,1.44,0,2.15,.02,M.brass,0,'duf')
@@ -31,10 +32,10 @@ def bano(x0,x1,y1,noche,muro_ducha,espejo='arco',L=1.7,n=2,tub=False,patas=False
         with en(tub[0],tub[1],tub[2] if len(tub)>2 else 0): banera(patas=patas)
 
 # ================================================================= 1. villa frente al canal
-@casa(3.5)
+@casa(3.5,(.3,.65,-.02,.75))
 def coralina(n):
     materiales(n,pared='F4F0E8',acento='D9775F',sofa=('EFE8DB','DCD2C1'),t1=('DB7A62','C5654F'),t3=('8FB7B0','749D96'),t4=('D9B98A','C7A371'),manta=('D9775F','E59A84'),roble=('D3B48B','B8935F'),nogal=('A97C52','7D5735'),metal=('8A6A45',.32),marco=('6B5743',.4),encimera=('F3EEE4','CBB79B','E4D8C4'),piedra=('E9D9C3','B98F69','D8BE9E'),cer1='D9775F',cer2='2E8079',cuadros=['F6EEE2','DB7A62','F0C9A8','2E8079','1E4B50']); globo(n)
-    tr=losa('trav','E6DAC6','DDCFB8','BFB09A',1.2,.8,.32); te=losa('trave','E9DFCD','DFD2BC','C4B59E',1.0,1.0,.55); fl=estuco('cal','F1EBDF','E9E0D0',.7)
+    tr=losa('trav','D8C7AC','CBB899','A8977C',1.2,.8,.3); te=losa('trave','D9CBB2','CCBC9F','AE9D82',1.0,1.0,.55); fl=estuco('cal','F1EBDF','E9E0D0',.7)
     piso(-.1,14.9,-.1,7.1,tr); techo(-.4,15.2,-.4,9.2,e=.35)
     muro((0,0),(14.8,0),[(8.2,9.2,0,2.4,'marco')]); puerta((0,0),(14.8,0),8.2,9.2,alto=2.4)
     muro((0,0),(0,7),[(3.6,6.4,.9,2.9)]); ventana((0,3.6),(0,6.4),.9,2.9,3); muro((14.8,0),(14.8,7)); muro((9.6,0),(9.6,7),[(3.15,4.15,0,2.6,'arco')]); muro((9.6,2.9),(14.8,2.9),[(.5,1.4,0,2.3,'marco')])
@@ -68,20 +69,23 @@ def coralina(n):
     bano(9.67,14.73,2.83,n,azulejo('bz','E8A08C','DE8D78','F2E3D8',.05,.2,.1),'arco',1.7,2,enc=M.stone); alfombra(11.6,1.4,1.3,.7,M.rug2); monstera(10.0,2.45,0,.9,10,M.leaf,M.ceram,.16,.3); focos([(10.8,1.4),(12.3,1.4),(14.1,.9)])
     # exterior
     deck(-1.2,16,7.1,17.3,te,(1,9.5,10.2,14.2)); piscina(1,9.5,10.2,14.2,n,-.02,1.3,borde=te)
-    box('dint',-.4,15.2,9.0,9.2,3.2,3.85,M.wall,tag='techo'); [box('col',x-.16,x+.16,8.75,9.07,0,3.5,M.wall) for x in (-.2,4.8,9.6,15.0)]
+    box('dint',-.42,15.22,9.0,9.23,3.2,3.87,M.wall,tag='techo'); [box('col',x-.16,x+.16,8.75,9.07,0,3.5,M.wall) for x in (-.2,4.8,9.6,15.0)]
     for x in (11.2,12.3,13.9,15.0): tumb(x,12.4,pi)
     sombrilla(11.75,13.7,M.cream); sombrilla(14.45,13.7,M.cream)
     with en(12.4,8.1): mesa_rect(2.2,.95,M.oakx)
     sillas(12.4,8.1,recta(2.0,.95,3),silla3,[M.rug2])
     with en(3.4,8.15,0): sofa(0,0,0,2.2,M.cream)
     with en(3.4,8.15-.95+.02,0): cyl('mt',.35,0,.3,0,0,M.green,56,bev=.02)
-    seto(-1.9,-1.2,7.1,17.2,-.1,1.7); seto(16,16.7,7.1,17.2,-.1,1.7); [palmera(x,y,-.1,h,2.5) for x,y,h in ((-.4,16.3,7),(15.3,16.2,8),(10.6,16.5,6.2),(-2.6,9,9),(17.6,10,9.5),(-1.5,-3,9),(5,-4,10),(12,-3.5,9),(16,-3,8))]
+    seto(-1.9,-1.2,7.1,17.2,-.1,1.7); seto(16,16.7,7.1,17.2,-.1,1.7); [palmera(x,y,-.1,h,2.5) for x,y,h in ((-.4,16.3,7),(15.3,16.2,8),(3.2,16.4,6.2),(-2.6,9,9),(17.6,10,9.5),(-1.5,-3,9),(5,-4,10),(12,-3.5,9),(16,-3,8))]
     box('mue',11.2,13.2,17.3,24,-.3,-.12,M.oaky); [cyl('pil',.12,-2,.35,x,y,M.oak,20) for x in (11.2,13.2) for y in (18.5,21,23.8)]; box('mur',-60,76,17.2,17.5,-2.5,.02,te)
+    suelo(-1.25,16.05,-.4,17.2,-.16,M.cesped,900) if False else None
+    with lejos():
+        for a in ((-900,900,-900,-.1),(-900,-1.25,-.1,17.2),(16.05,900,-.1,17.2)): mesh('sue',[(a[0],a[2],-.16),(a[1],a[2],-.16),(a[1],a[3],-.16),(a[0],a[3],-.16)],[(0,1,2,3)],M.cesped)
     vista_canal(n); cielo(n,30,40); relleno([(0,9.6,0,7,1.25),(9.7,14.7,3,7,1.1),(9.7,14.7,0,2.8,2.2)],n)
     return dict(sala=(5.1,3.75,1.55,60),cocina=(3.9,3.75,1.55,215),comedor=(4.55,5.9,1.55,165),cuarto=(11.35,5.9,1.5,110),bano=(11.6,1.75,1.5,170),terraza=(6.4,8.2,1.6,5,'e'),piscina=(10.4,11.3,1.6,250,'e'),muelle=(10.2,15.7,1.6,20,'e'))
 
 # ================================================================= 2. estudio en el barrio de galerias
-@casa(4.2)
+@casa(4.2,(.5,.8,.0,.8))
 def mural(n):
     P=['F7E7CE','F0503A','F9B233','1B4B8F','12263F']
     materiales(n,pared='ECE9E3',acento='1F4FA8',sofa=('2350A6','183E86'),t1=('F2705B','DB5744'),t2=('EFEAE0','DCD4C6'),t3=('F2B53C','DE9E25'),t4=('F28AA0','DE6F88'),manta=('F2B53C','F6C968'),roble=('B98A58','8F6238'),nogal=('5A4030','36251A'),metal=('1C1D1F',.42),marco=('17181A',.4),encimera=('D9D6CF','8C8983','B5B1A9'),piedra=('2A2C30','8A8D92','4B4E54'),cer1='1F4FA8',cer2='F0503A',cuadros=P); globo(n)
@@ -91,7 +95,7 @@ def mural(n):
     o=panel((.07,2.9),(.07,7.7),0,4.2,arte('muralg',P,.55,'manchas',4),-1,.012)
     # bano caja azul
     muro((5.9,0),(5.9,2.4),[(1.3,2.15,0,2.2,'marco')],.12,2.6,mi,(0,0)); muro((5.9,2.4),(8.33,2.4),(),.12,2.6,mi,(0,0)); box('techo',5.84,8.33,0,2.46,2.6,2.7,mi,tag='techo')
-    bano(5.96,8.33,2.34,n,azulejo('bz','F2705B','E85F49','F7E7CE',.1,.1,.12),'redondo',.95,1,frente=M.walnut,enc=M.stone,lav=6.55-.02); 
+    bano(5.96,8.33,2.34,n,azulejo('bz','F2705B','E85F49','F7E7CE',.1,.1,.12),'redondo',.76,1,frente=M.walnut,enc=M.stone,lav=6.37,d=.92)
     for o in [o for o in D.objects if o.name.startswith('ino')]: pass
     # cocina negra
     neg=princ('negro','1B1D20',.42); 
@@ -104,7 +108,7 @@ def mural(n):
     with en(2.45,5.2,.4,.02): mesa_centro('tambores',M.lisa,M.walnutz)
     with en(3.75,6.6,-.9): butaca2(M.sage)
     with en(3.95,4.35,-2.2): butaca2(M.mustard)
-    lampara_pie(.5,7.35,1.75); palma(4.75,7.25,0,2.1,15,M.lisa,.25,.46,L=1.2); 
+    lampara_pie(.5,7.35,1.75); palma(4.85,7.4,0,1.5,13,M.lisa,.2,.36,L=.72); 
     # dormitorio en tarima tras mampara de acero
     ventana((5.25,4.9),(5.25,7.65),0,2.7,4,(1.05,),vid=M.shower); box('tarm',5.35,8.33,4.05,7.65,0,.14,M.oakx,.01,2)
     with en(7.22,5.85,-pi/2,.14): cama('tarima',1.7,manta=M.throw,coj=[M.mustard,M.coralf])
@@ -119,10 +123,10 @@ def mural(n):
     cyl('mt',.24,0,.45,2.05,8.95,M.coralf if False else M.ceramc,48,bev=.02); mata(6.2,9.2,0); monstera(7.9,8.6,-.02,1.2,12,M.leaf,M.lisa,.2,.36); palma(.2,9.2,-.02,1.5,13,M.terra,.2,.36,L=.8)
     vista_barrio(n,-9.5); cielo(n,30,-28); relleno([(0,5.3,0,7.7,1.25),(5.4,8.3,2.6,7.7,1.1)],n)
     l=D.lights.new('b','AREA'); l.size=1.4; l.energy=42 if n else 55; l.color=(1,.9,.8); o=link(D.objects.new('b',l)); o.location=(7.1,1.2,2.55); o.visible_camera=False; o.visible_glossy=False
-    return dict(sala=(3.55,5.5,1.55,285),cocina=(4.55,2.2,1.55,250),centro=(4.65,3.55,1.55,330),cama=(5.75,3.5,1.55,40),bano=(6.75,1.45,1.5,165),ventana=(4.75,6.45,1.55,215),balcon=(4.6,8.7,1.6,5,'e'))
+    return dict(sala=(3.55,5.5,1.55,285),cocina=(4.55,2.2,1.55,250),centro=(4.65,3.55,1.55,330),cama=(5.75,3.5,1.55,40),bano=(6.75,1.45,1.5,165),ventana=(4.55,5.85,1.55,215),balcon=(4.6,8.7,1.6,5,'e'))
 
 # ================================================================= 3. bungalow con jardin
-@casa(3.0)
+@casa(3.0,(.38,.65,-.05,.8))
 def jazmin(n):
     materiales(n,pared='F6F1E6',acento='8CA184',sofa=('F0E9DB','DDD3C0'),t1=('C9785B','B36247'),t2=('F4EEE1','E3DAC8'),t3=('93AB8B','7A9372'),t4=('E3BE6B','CFA750'),manta=('93AB8B','AFC3A6'),alfombra=('E9DFC9','D8CBB0'),roble=('C49A6C','A0744A'),nogal=('8A5E3C','5E3C24'),metal=('B08D57',.3),marco=('F5F1E8',.45),encimera=('F2EDE2','B5A78F','DCD2BF'),piedra=('F2EDE2','B5A78F','DCD2BF'),cer1='6F8F6A',cer2='C9785B',cuadros=['F4EEE1','93AB8B','E3BE6B','C9785B','44583F']); globo(n)
     bt=azulejo('barro','C4734F','B26041','D8C8B2',.3,.3,.45,.5,.5,.004); ve=princ('verdeg','7F9678',.45); tb=tarima('tab','C89F72','AF8354',.16,1.8)
@@ -175,13 +179,13 @@ def jazmin(n):
     return dict(sala=(6.2,4.9,1.55,150),salon2=(8.9,2.75,1.55,300),cocina=(11.5,2.3,1.55,120),comedor=(13.9,4.9,1.55,235),cuarto=(3.75,4.75,1.5,235),bano=(2.35,1.75,1.5,150),pergola=(5.9,9.3,1.6,75,'e'),jardin=(8.9,12.2,1.6,195,'e'))
 
 # ================================================================= 4. casa pop con patio
-@casa(3.1)
+@casa(3.1,(.3,.6,-.08,.75))
 def mandarina(n):
     P=['FFF4E4','FF7A2F','FFB3C7','A9CF46','E5386D']
     materiales(n,pared='FFF6EA',acento='FF8A3D',sofa=('F58FAE','E07596'),t1=('FF8A3D','EE7327'),t2=('FFF4E4','F0E2CC'),t3=('B5D35A','9DBD40'),t4=('FFC94D','F2B52E'),manta=('FF8A3D','FFA768'),alfombra=('FFF1DE','F2DFC4'),roble=('D9AE78','BC8A50'),nogal=('A8683A','7B4823'),metal=('E3E5E6',.1),marco=('FFFDF8',.35),encimera=('FFF9F0','F0C9A8','FBE8D6'),piedra=('F7A9BD','FFF4E4','F9C6D2'),cana=('E6BE86','CC9C5E'),cer1='E5386D',cer2='FF7A2F',maceta='FF7A2F',cuadros=P); globo(n)
     dm=damero('dam','FFF6EA','FF8A3D',.5,.12); d2=damero('dam2','FFF6EA','F7A9BD',.3,.15); lm=princ('lima','B5D35A',.32,coat=.3); ro=princ('rosa','F9B7C8',.7); te=losa('terra','F6DCC6','F0CFB4','FFF4E4',.6,.6,.5)
     piso(-.1,15.1,-.1,6.4,dm); piso(10.7,15.1,2.6,6.35,tarima('tab','E6C59A','D6AE7C',.16,1.6),.004,.01); piso(10.7,15.1,-.1,2.55,d2,.004,.01); techo(-.4,15.4,-.4,7.4,e=.22)
-    muro((0,0),(15,0),[(6.0,7.0,0,2.35,'arco')]); puerta((0,0),(15,0),6.0,7.0,princ('fucsia','E5386D',.3,coat=.3),1.95); muro((0,0),(0,6.3)); muro((15,0),(15,6.3)); muro((10.6,0),(10.6,6.3),[(3.2,4.2,0,2.45,'arco')]); muro((10.6,2.6),(15,2.6),[(.45,1.3,0,2.2,'arco')])
+    muro((0,0),(15,0),[(6.0,7.0,0,2.35,'marco')]); puerta((0,0),(15,0),6.0,7.0,princ('fucsia','E5386D',.3,coat=.3),2.35); muro((0,0),(0,6.3)); muro((15,0),(15,6.3)); muro((10.6,0),(10.6,6.3),[(3.2,4.2,0,2.45,'arco')]); muro((10.6,2.6),(15,2.6),[(.45,1.3,0,2.2,'arco')])
     muro((4.4,0),(4.4,6.3),[(.9,3.0,0,2.7,'arco'),(3.5,5.6,0,2.7,'arco')],.24,mat=ro)
     muro((0,6.3),(15,6.3),[(.6,3.8,0,2.5),(5.0,10.0,0,2.5),(11.3,14.4,0,2.5)],t=.2); ventana((.6,6.3),(3.8,6.3),0,2.5,3); ventana((5,6.3),(10,6.3),0,2.5,4); ventana((11.3,6.3),(14.4,6.3),0,2.5,3)
     # cocina lima
@@ -218,12 +222,12 @@ def mandarina(n):
     fl=princ('flot','FF6F91',.25,coat=.5); a=[2*pi*i/40 for i in range(40)]; tube('flo',[(8.9+.42*math.cos(t),11.6+.42*math.sin(t),-.03) for t in a],.13,fl,True); tube('flo2',[(6.3+.36*math.cos(t),10.7+.36*math.sin(t),-.03) for t in a],.12,princ('flot2','FFC94D',.25,coat=.5),True)
     w=muro((-1.2,15.2),(16.2,15.2),(),.2,2.4,ro,(0,0)); muro((-1.2,6.4),(-1.2,15.2),(),.2,2.4,ro,(0,0)); muro((16.2,6.4),(16.2,15.2),(),.2,2.4,ro,(0,0)); [ (maceta(x,14.4,-.02,.3,.55,M.lisa),arbol(x,14.4,.3,1.9,.75)) for x in (.5,4.5,11.5,14.5)]
     [palmera(x,y,-.1,h,2.4) for x,y,h in ((7.6,17,8),(-2.6,13,8.5),(17.8,12,9),(2,18,9.5),(13,18,8),(0,-3,8),(8,-4,9),(15,-3,8))]
-    with lejos(): mesh('sue',[(-900,-900,-.3),(900,-900,-.3),(900,900,-.3),(-900,900,-.3)],[(0,1,2,3)],M.cesped); [arbol(-22+i*7,24+3*math.sin(i*2),-.2,8,3.2) for i in range(8)]
+    with lejos(): suelo(-1.2,16.2,-.1,15.2,-.3,M.cesped); [arbol(-22+i*7,24+3*math.sin(i*2),-.2,8,3.2) for i in range(8)]
     cielo(n,36,28); relleno([(4.6,10.5,0,6.3,1.3),(0,4.3,0,6.3,1.3),(10.7,15,2.7,6.3,1.2),(10.7,15,0,2.5,2.4)],n)
-    return dict(sala=(6.9,5.3,1.55,175),salon2=(9.6,3.9,1.55,250),cocina=(3.35,4.75,1.55,215),cuarto=(12.0,5.6,1.5,125),bano=(12.4,1.75,1.5,165),patio=(9.9,8.6,1.6,320,'e'),piscina=(11.6,13.7,1.6,215,'e'))
+    return dict(sala=(6.9,5.3,1.55,175),salon2=(9.6,3.9,1.55,250),cocina=(3.35,4.75,1.55,215),cuarto=(12.0,5.6,1.5,125),bano=(12.4,1.75,1.5,165),patio=(9.9,8.6,1.6,320,'e'),piscina=(8.3,14.1,1.6,188,'e'))
 
 # ================================================================= 5. casa patio japandi
-@casa(2.9)
+@casa(2.9,(.55,.8,.1,.85))
 def kumo(n):
     materiales(n,pared='EFE9DE',acento='B9AD98',techo='F3EEE4',zocalo='EFE9DE',sofa=('CFC5B3','B8AD9A'),t1=('A8583F','8F4730'),t2=('F0EADF','DED5C5'),t3=('8A8F7C','737866'),t4=('C7A878','B09161'),manta=('8A8F7C','A3A894'),alfombra=('DDD3C1','CBBFA9'),roble=('C9A77C','A98455'),nogal=('4B3527','2B1D14'),metal=('26241F',.45),marco=('2A2723',.45),encimera=('55514A','8C867B','6E695F'),piedra=('3E3C38','77726A','57534C'),cer1='3F443B',cer2='A8583F',cer3='E3DACA',maceta='57524A',cuadros=['EFE7D8','3F443B','C7A878','A8583F','2A2723']); globo(n)
     ta=tarima('tab','D2B58D','BE9C6F',.2,2.2,.4); mc=estuco('mc','DAD0BF','CDC1AD',1.0,.7); pz=losa('piz','4A4946','403F3C','2E2D2B',.6,.6,.45); gr=estuco('grav','CFC8BA','A9A294',30,.95,.9)
@@ -266,7 +270,7 @@ def kumo(n):
     with en(10.9,7.2,pi/2+.7) if False else en(11.0,7.25,.4+pi*0): butaca2(M.cream)
     jarron(10.5,3.4,0,1,M.ceramg,2.2); ramas(10.5,3.4,.6,1.2,6); cuadro((10,2.97),(15,2.97),1.2,2.6,1.05,2.15,arte('a2',M.cu,.9,'arcos',5),1); focos([(11.6,3.7),(13.2,3.7),(11.2,6.2)])
     # bano de piedra con tina
-    lm=losa('piz2','5B5954','504E4A','3A3936',.6,.3,.4); panel((11.4,.075),(15,.075),0,2.9,lm,1); panel((14.92,0),(14.92,2.83),0,2.9,lm,1)
+    lm=losa('piz2','827E75','77736B','57544E',.6,.3,.4); panel((11.4,.075),(15,.075),0,2.9,lm,1); panel((14.92,0),(14.92,2.83),0,2.9,lm,1)
     with en(12.2,.09,pi): lavabo(1.5,1,'redondo',M.oak,M.stone)
     with en(10.55,.075,pi): inodoro() if False else None
     with en(14.25,1.45,pi/2): banera(M.stone)
@@ -275,11 +279,11 @@ def kumo(n):
     with en(11.0,.075,pi): inodoro()
     monstera(10.4,2.45,0,.9,9,M.leaf,M.ceramg,.16,.3); focos([(12,1.4),(14.2,1.4)])
     vista_jardin(n,-3,18,8.3,14,-.1,8); [palmera(x,y,-.1,h,2.2) for x,y,h in ((3,13,7),(12.5,12.5,8),(7.5,12,9),(3,-4,8),(12,-4,9))]
-    cielo(n,42,150 if False else 25); relleno([(0,6,3.2,8,1.25),(0,6,0,3.1,1.3),(6,10,0,1.4,1.6),(10,15,3,8,1.2),(10,15,0,2.8,2.0)],n)
+    cielo(n,42,150 if False else 25); relleno([(0,6,3.2,8,1.25),(0,6,0,3.1,1.3),(6,10,0,1.4,1.6),(10,15,3,8,1.2),(10,15,0,2.8,4.2)],n)
     return dict(sala=(4.0,4.35,1.5,310),cocina=(4.75,2.75,1.55,235),ventana=(4.9,5.95,1.5,235),pasillo=(8.1,.85,1.55,15),patio=(7.6,4.0,1.55,35,'e'),cuarto=(11.35,4.6,1.5,60),bano=(12.6,1.85,1.5,135))
 
 # ================================================================= 6. apartamento alto en la ciudad
-@casa(3.0,(.95,1.0,.1,.95))
+@casa(3.0,(.8,.95,0,.9))
 def nocturna(n):
     materiales(n,pared='D8D3CB',acento='1D2A3A',techo='E9E5DE',zocalo='22262B',sofa=('24364D','182639'),t1=('B4713F','98582B'),t2=('D9D0C2','C4B9A8'),t3=('5F7484','4A5E6E'),t4=('C99A4E','B2833A'),manta=('B4713F','C98A5A'),alfombra=('8E8B88','77736F'),roble=('6E4D35','47301F'),nogal=('3B2A20','1F1510'),metal=('C9A05A',.2),marco=('121417',.4),encimera=('1C1E21','C9B48A','4A4D52'),piedra=('1C1E21','C9B48A','4A4D52'),cer1='1D2A3A',cer2='B4713F',cer3='CFC7BA',maceta='2B2F34',cuadros=['E3DACC','1D2A3A','C99A4E','B4713F','5F7484']); globo(n); M.cane=wood('cane2','6E4D35','47301F','Z',2.2,.5)
     ta=azulejo('esp','6B4A33','55392A','2A1B12',.09,.52,.32,.5,.3,.0012,.05,pi/4,.5); ng=princ('grafito','23262A',.4); mb=marble('marn','24262A','CDB98F','55585E',1.1,.1,.03); mw=marble('marb','EDE9E2','8F887C','C9C1B4',1.0,.12)
@@ -319,10 +323,10 @@ def nocturna(n):
     return dict(sala=(8.9,4.4,1.55,235),entrada=(5.75,3.4,1.55,55),cocina=(9.2,2.6,1.55,95),comedor=(9.45,5.95,1.55,140),cuarto=(3.35,5.6,1.5,245),bano=(2.6,1.7,1.5,200),balcon=(6.6,7.8,1.6,15,'e'))
 
 # ================================================================= 7. suite frente al mar
-@casa(2.95)
+@casa(2.95,(.18,.55,-.18,.75))
 def marea(n):
-    materiales(n,pared='F5F2EC',acento='9DBFC6',sofa=('E9E2D5','D6CCBB'),t1=('6FA3AE','588C98'),t2=('F5F0E6','E4DCCD'),t3=('B9D2D4','A0BDC0'),t4=('DCC49C','C9AE82'),manta=('6FA3AE','8DBAC3'),alfombra=('EDE5D6','DCD1BD'),roble=('DCC3A0','C2A47A'),nogal=('B7946B','8D6C48'),metal=('D3B98A',.22),marco=('F2EFE8',.4),encimera=('F4F1EB','B9C6C8','DCE2E1'),piedra=('DDE8E7','8FB0B5','B9D0D2'),cana=('E2C799','CBAA74'),cer1='3E7F8C',cer2='DCC49C',maceta='E3DCCF',cuadros=['F5F0E6','9DBFC6','DCC49C','3E7F8C','F2D9C2']); globo(n)
-    pz=losa('por','EFEAE0','E8E2D6','D6CFC1',1.2,.6,.18); mb=marble('mb','F2F0EB','9FB2B5','D3DAD9',1.0,.1); ct=estuco('cal','F3EEE4','EAE3D5',.8)
+    materiales(n,pared='F5F2EC',acento='9DBFC6',sofa=('E9E2D5','D6CCBB'),t1=('6FA3AE','588C98'),t2=('F5F0E6','E4DCCD'),t3=('B9D2D4','A0BDC0'),t4=('DCC49C','C9AE82'),manta=('6FA3AE','8DBAC3'),alfombra=('DCCFB8','CBBB9F'),roble=('DCC3A0','C2A47A'),nogal=('B7946B','8D6C48'),metal=('D3B98A',.22),marco=('F2EFE8',.4),encimera=('F4F1EB','B9C6C8','DCE2E1'),piedra=('DDE8E7','8FB0B5','B9D0D2'),cana=('E2C799','CBAA74'),cer1='3E7F8C',cer2='DCC49C',maceta='E3DCCF',cuadros=['F5F0E6','9DBFC6','DCC49C','3E7F8C','F2D9C2']); globo(n)
+    pz=losa('por','DDD3C1','D3C8B4','B9AE9B',1.2,.6,.18); mb=marble('mb','F2F0EB','9FB2B5','D3DAD9',1.0,.1); ct=estuco('cal','F3EEE4','EAE3D5',.8)
     piso(-.1,10.4,-.1,6.7,pz); techo(-.2,10.5,-.2,9.0); muro((0,0),(10.3,0),[(8.9,9.9,0,2.3,'marco')]); puerta((0,0),(10.3,0),8.9,9.9,M.oak,2.3); muro((0,0),(0,6.6)); muro((10.3,0),(10.3,6.6)); muro((4.9,0),(4.9,2.9),[(1.6,2.55,0,2.35,'arco')]); muro((0,2.9),(4.9,2.9),(),mat=ct)
     muro((0,6.6),(10.3,6.6),[(.1,10.2,0,2.75)],t=.14); ventana((.1,6.6),(10.2,6.6),0,2.75,5); cornisa_led(.07,10.23,2.97,6.5,.34)
     # cama frente al mar
@@ -331,7 +335,7 @@ def marea(n):
     for x in (1.0,4.0):
         with en(x,3.22,pi): mesita(mb,M.ceramg,True)
     for x in (1.0,4.0): bpy_s('bol',.1,(x,3.25,1.5),M.globo); tube('glc',[(x,3.25,1.6),(x,3.25,2.95)],.003,M.brass)
-    o=panel((.6,2.97),(4.4,2.97),1.25,2.6,arte('olas',['F3EEE4','DCE7E6','B9D2D4','F3EEE4','EAD9BF'],.5,'manchas',7),1)
+    o=panel((.6,2.97),(4.4,2.97),1.25,2.6,arte('olas',['F3EEE4','A9C9CE','5F97A3','F3EEE4','DFC49A'],.55,'manchas',7),1)
     # sala
     alfombra(7.7,4.4,3.2,3.2,M.rug2,redonda=True)
     with en(7.8,2.75,pi): sofa_curvo(2.0,1.4,coj=(M.coralf,M.cream,M.mustard))
@@ -356,7 +360,7 @@ def marea(n):
     return dict(cama=(4.85,5.2,1.5,235),sala=(6.35,4.0,1.55,60),salon2=(8.9,3.55,1.55,300),cocina=(6.4,1.9,1.55,130),bano=(3.5,1.45,1.5,265),balcon=(4.4,7.8,1.6,5,'e'))
 
 # ================================================================= 8. casa de playa
-@casa(3.2)
+@casa(3.2,(.2,.6,-.28,.7))
 def duna(n):
     materiales(n,pared='F7F3EA',acento='4FA9A3',techo='F7F4EC',sofa=('F3EDE0','E0D7C5'),t1=('48A39D','358B86'),t2=('F6F0E4','E5DCCA'),t3=('F0B48C','E09D72'),t4=('F1CB6E','DFB552'),manta=('F0B48C','F5C8A8'),alfombra=('E3D2B2','CFBB96'),roble=('D9BE95','BF9E6E'),nogal=('A98258','7E5B38'),metal=('E8E4DA',.35),marco=('F7F4EC',.45),encimera=('F5F1E8','CDBFA6','E6DCCA'),piedra=('F5F1E8','CDBFA6','E6DCCA'),cana=('DDB67A','BF9250'),cer1='2F8F8A',cer2='F0B48C',maceta='D8B98E',cuadros=['F6F0E4','48A39D','F1CB6E','F0B48C','1F5E66']); globo(n)
     bl=azulejo('tbl','F8F5EE','F1EDE3','D9D3C6',30,.16,.6,0,.5,.004,.05); ta=tarima('tab','DCC6A4','CBB18A',.2,2.4,.5); dk=tarima('dk','C9B08A','B39770',.14,2.6,.7); tq=azulejo('sal','4FB3AD','3E9F99','F3EDE0',.065,.13,.1,.5)
@@ -403,10 +407,10 @@ def duna(n):
     return dict(sala=(8.55,3.75,1.55,265),cocina=(8.55,2.2,1.55,115),comedor=(9.9,4.6,1.55,250),cuarto=(3.9,4.9,1.5,240),bano=(3.0,1.7,1.5,215),terraza=(6.6,7.6,1.6,20,'e'),arena=(7.0,10.6,1.6,190,'e'))
 
 # ================================================================= 9. penthouse con terraza
-@casa(3.4,(.85,.95,.1,.85))
+@casa(3.4,(.45,.75,-.05,.8))
 def ambar(n):
     materiales(n,pared='EFE6D8',acento='8C4A22',sofa=('C27A2C','A8641C'),t1=('8C3F2B','73301F'),t2=('F1E8D8','DFD3BF'),t3=('5E6B4E','4A563C'),t4=('E0A84A','CB9234'),manta=('8C3F2B','A65A42'),alfombra=('E4D5BC','D2BF9F'),roble=('9C6B40','6F4726'),nogal=('5C3821','361E10'),metal=('CDA052',.18),marco=('3A2C1E',.4),encimera=('E8D9C0','A97F4E','D1B68D'),piedra=('5B2A1C','D9A679','8C4A32'),cer1='5E6B4E',cer2='C27A2C',maceta='8C4A22',cuadros=['F1E8D8','C27A2C','8C3F2B','5E6B4E','E0A84A']); globo(n)
-    tv=estuco('trav','E3D3B8','D3BF9F',.8,.28,.15,1); tl=losa('travl','E4D5BB','DAC8AA','BFA986',1.2,.8,.2); te=losa('travt','DDCDB2','D2C0A2','B5A283',.8,.8,.55); mr=M.green
+    tv=estuco('trav','E3D3B8','D3BF9F',.8,.28,.15,1); tl=losa('travl','D3BF9E','C7B08B','A08A66',1.2,.8,.2); te=losa('travt','CDBB9C','C0AC8A','9C8968',.8,.8,.55); mr=M.green
     piso(-.1,14.6,-.1,7.1,tl); techo(-.3,14.8,-.3,8.6,e=.3); muro((0,0),(14.5,0),[(7.6,8.7,0,2.6,'marco')]); puerta((0,0),(14.5,0),7.6,8.7,M.walnutz,2.6); muro((0,0),(0,7)); muro((14.5,0),(14.5,7)); muro((9,0),(9,7),[(3.3,4.5,0,2.75,'arco')],.24,mat=tv); muro((9,2.8),(14.5,2.8),[(.5,1.45,0,2.5,'arco')])
     muro((0,7),(14.5,7),[(.15,8.85,0,3.1),(9.2,14.35,0,3.1)],t=.2); ventana((.15,7),(8.85,7),0,3.1,4); ventana((9.2,7),(14.35,7),0,3.1,3); cornisa_led(.07,8.87,.07,6.9,.42)
     # hornacinas en arco
@@ -449,9 +453,9 @@ def ambar(n):
     return dict(sala=(4.75,4.0,1.55,65),salon2=(7.95,4.75,1.55,235),cocina=(4.45,3.05,1.55,225),cuarto=(11.0,6.0,1.5,115),bano=(11.3,1.75,1.5,175),terraza=(6.9,8.6,1.6,15,'e'),fuego=(9.2,14.2,1.6,205,'e'))
 
 # ================================================================= 0. Casa Maresol
-@casa(2.85,(.7,.85,-.05,.85))
+@casa(2.85,(.62,.85,-.2,.85))
 def maresol(n):
-    A.make_mats(n); M.noche=n; M.cu=BASE['cuadros']; A.arch_shell(True); A.sala(); A.cocina(); A.cuarto(); A.bano(); A.terraza(); A.exterior(n); cielo(n,27,38); A.relleno(n)
+    A.make_mats(n); M.noche=n; M.cu=BASE['cuadros']; A.arch_shell(True); A.sala(); [D.objects.remove(o) for o in list(D.objects) if o.name.startswith('manta')]; A.cocina(); A.cuarto(); A.bano(); A.terraza(); A.exterior(n); [o.__setitem__('tag','lejos') for o in D.objects if o.name.split('.')[0] in LEJ]; cielo(n,27,38); A.relleno(n)
     return dict(sala=(5.0,3.35,1.52,30),comedor=(3.05,5.35,1.52,120),cocina=(4.45,2.75,1.52,235),entrada=(6.75,1.7,1.52,330),cuarto=(9.25,3.7,1.5,68),ventana=(9.55,5.75,1.5,130),bano=(10.05,1.42,1.5,200),terraza=(7.05,7.75,1.55,-6,'e'),salon=(4.75,8.45,1.55,205,'e'))
 
 def construir(k,noche):

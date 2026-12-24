@@ -224,14 +224,20 @@ def emis(name, col, s):
     if name in ('led','down'): m.cycles.emission_sampling='NONE'
     return m
 
+def schlick(t,f0,k):
+    """Reflejo segun el angulo, solo en la cara de entrada (evita el circulo de reflexion total)."""
+    L=t.links.new; g=N(t,'ShaderNodeNewGeometry'); d=N(t,'ShaderNodeVectorMath',operation='DOT_PRODUCT'); L(g.outputs['Incoming'],d.inputs[0]); L(g.outputs['Normal'],d.inputs[1])
+    a=N(t,'ShaderNodeMath',operation='ABSOLUTE'); L(d.outputs['Value'],a.inputs[0]); i=N(t,'ShaderNodeMath',operation='SUBTRACT'); i.inputs[0].default_value=1; L(a.outputs[0],i.inputs[1]); p=N(t,'ShaderNodeMath',operation='POWER'); p.inputs[1].default_value=5; L(i.outputs[0],p.inputs[0])
+    m=N(t,'ShaderNodeMath',operation='MULTIPLY_ADD'); m.inputs[1].default_value=k; m.inputs[2].default_value=f0; L(p.outputs[0],m.inputs[0]); b=N(t,'ShaderNodeMath',operation='SUBTRACT'); b.inputs[0].default_value=1; L(g.outputs['Backfacing'],b.inputs[1]); q=N(t,'ShaderNodeMath',operation='MULTIPLY'); L(m.outputs[0],q.inputs[0]); L(b.outputs[0],q.inputs[1]); return q.outputs[0]
+
 def window_glass(name, tint):
     """Vidrio arquitectonico: deja pasar toda la luz y solo para la camara oscurece el exterior (como una pelicula solar)."""
     m,t,out=new_mat(name); L=t.links.new
     tr=N(t,'ShaderNodeBsdfTransparent'); gl=N(t,'ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value=.0; gl.inputs[0].default_value=(1,1,1,1)
     lp=N(t,'ShaderNodeLightPath'); mxc=N(t,'ShaderNodeMix',data_type='RGBA'); mxc.inputs[6].default_value=(.97,.98,.98,1); mxc.inputs[7].default_value=(tint*.98,tint,tint*1.0,1)
     L(lp.outputs['Is Camera Ray'],mxc.inputs[0]); L(mxc.outputs[2],tr.inputs[0])
-    fr=N(t,'ShaderNodeFresnel'); fr.inputs[0].default_value=1.45
-    mu=N(t,'ShaderNodeMath',operation='MULTIPLY'); L(fr.outputs[0],mu.inputs[0]); L(lp.outputs['Is Camera Ray'],mu.inputs[1])
+    fr=schlick(t,.045,.75)
+    mu=N(t,'ShaderNodeMath',operation='MULTIPLY'); L(fr,mu.inputs[0]); L(lp.outputs['Is Camera Ray'],mu.inputs[1])
     ms=N(t,'ShaderNodeMixShader'); L(mu.outputs[0],ms.inputs[0]); L(tr.outputs[0],ms.inputs[1]); L(gl.outputs[0],ms.inputs[2]); L(ms.outputs[0],out.inputs[0]); return m
 
 def sheer(name, col, dens=.55):
