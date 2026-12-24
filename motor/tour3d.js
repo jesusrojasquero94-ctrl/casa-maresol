@@ -117,13 +117,15 @@ export async function crearTour({ canvas, base, fondo, tinte, onFrame, onNodo, o
   function alta(k, l) { const c = ent(k, l); c.usado = performance.now(); if (c.hi || c.q || ahorro || maxTex < 4096) return c.q; return c.q = texFranjas(`${base}pano/${c.id}.webp`).then(t => { if (c.t) gl.deleteTexture(c.t); c.t = t; c.hi = true; c.q = null; sucio = true; podar(); }).catch(() => { c.q = null; }); }
   function podar() { const v = Object.values(cache).filter(c => c.hi && ![S.A, S.B].some(k => c.id === k + '-day' || c.id === k + '-sunset')).sort((a, b) => a.usado - b.usado); while (v.length > (movil ? 0 : 3)) { const c = v.shift(); gl.deleteTexture(c.t); c.t = null; c.hi = false; c.p = null; baja(...c.id.split('-')).catch(() => {}); } }
   const fbo = gl.createFramebuffer(), rb = gl.createRenderbuffer(), ZS = movil ? 384 : 640; gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, ZS, ZS);
-  function prof(k) {                         // mapa de distancias desde cada punto de vista: decide qué ve y qué no
-    if (zc[k]) return zc[k]; const t = gl.createTexture(), p = pos(k); gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_CUBE_MAP, t); for (let i = 0; i < 6; i++) gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, gl.RGBA8, ZS, ZS, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-    for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_CUBE_MAP, a, b);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb); gl.viewport(0, 0, ZS, ZS); gl.useProgram(Z.p); gl.bindVertexArray(vao); gl.uniform3fv(Z.u.lo, lo); gl.uniform3fv(Z.u.sz, sz); gl.uniform3fv(Z.u.n, p); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.clearColor(1, 1, 1, 1);
-    [[[1, 0, 0], [0, -1, 0]], [[-1, 0, 0], [0, -1, 0]], [[0, 1, 0], [0, 0, 1]], [[0, -1, 0], [0, 0, -1]], [[0, 0, 1], [0, -1, 0]], [[0, 0, -1], [0, -1, 0]]].forEach(([f, u], i) => { gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, t, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniformMatrix4fv(Z.u.VP, false, mul(persp(1, 1, .03, 200), look(p, f, u))); gl.drawElements(gl.TRIANGLES, ni, gl.UNSIGNED_INT, 0); });
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); return zc[k] = t;
+  const CARAS = [[[1, 0, 0], [0, -1, 0]], [[-1, 0, 0], [0, -1, 0]], [[0, 1, 0], [0, 0, 1]], [[0, -1, 0], [0, 0, -1]], [[0, 0, 1], [0, -1, 0]], [[0, 0, -1], [0, -1, 0]]], enCurso = {};
+  // mapa de distancias desde cada punto de vista: decide qué ve y qué no. Se puede hacer de a una cara por cuadro
+  function cuboNuevo() { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE9); gl.bindTexture(gl.TEXTURE_CUBE_MAP, t); for (let i = 0; i < 6; i++) gl.texImage2D(gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, 0, gl.RGBA8, ZS, ZS, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_CUBE_MAP, a, b); return t; }
+  function cara(q, i) {
+    const p = pos(q.k), [f, u] = CARAS[i]; gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb); gl.viewport(0, 0, ZS, ZS); gl.useProgram(Z.p); gl.bindVertexArray(vao); gl.uniform3fv(Z.u.lo, lo); gl.uniform3fv(Z.u.sz, sz); gl.uniform3fv(Z.u.n, p); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.clearColor(1, 1, 1, 1);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_CUBE_MAP_POSITIVE_X + i, q.t, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniformMatrix4fv(Z.u.VP, false, mul(persp(1, 1, .03, 200), look(p, f, u))); gl.drawElements(gl.TRIANGLES, ni, gl.UNSIGNED_INT, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
+  function prof(k) { if (zc[k]) return zc[k]; const q = enCurso[k] ??= { k, t: cuboNuevo(), n: 0 }; while (q.n < 6) cara(q, q.n++); delete enCurso[k]; return zc[k] = q.t; }
+  async function profLento(k) { if (zc[k]) return; const q = enCurso[k] ??= { k, t: cuboNuevo(), n: 0 }; while (q.n < 6) { await cuadroSig(); while (tareas.size) await cuadroSig(); if (zc[k]) return; cara(q, q.n++); } delete enCurso[k]; zc[k] = q.t; }
 
   /* ---------- cámara y estado ---------- */
   const ini = KEYS.find(k => k === 'sala') || KEYS[0], cx = (lo[0] + hi[0]) / 2, S = { A: ini, B: ini, t: 0, lum: 0, m: 1, cut: -1, lon: NOD[ini][3], lat: -4, fov: 74, p: pos(ini), az: 28, el: 38, d: 1, cx: 0, cy: 0, ox: 0, oy: 0, vx: 0, vy: 0, cur: null, ayuda: 1, on: false };
@@ -190,7 +192,7 @@ export async function crearTour({ canvas, base, fondo, tinte, onFrame, onNodo, o
     }
     nitido(); prepara(k); for (const n of Object.keys(vec[k])) luces().forEach(l => baja(n, l).catch(() => {})); return true;
   }
-  let prep = 0; async function prepara(k) { const me = ++prep; for (const n of Object.keys(vec[k])) { if (zc[n]) continue; await new Promise(r => setTimeout(r, 160)); while (tareas.size) await cuadroSig(); if (me !== prep) return; prof(n); } }
+  let prep = 0; async function prepara(k) { const me = ++prep; for (const n of Object.keys(vec[k])) { if (zc[n]) continue; await new Promise(r => setTimeout(r, 160)); while (tareas.size) await cuadroSig(); if (me !== prep) return; await profLento(n); } }
   async function vuela(a, ms = 1900) {       // a: 1 sale a la maqueta, 0 entra
     ++turno; corta('anda'); corta('vuelo'); if (S.t > 0) { const k = S.t > .5 ? S.B : S.A; S.A = S.B = k; S.t = 0; S.p = pos(k); } S.B = S.A; S.cur = null; const m0 = S.vuelo ?? S.m;
     if (!a) await Promise.all(luces().map(l => baja(S.A, l).catch(() => {})));
