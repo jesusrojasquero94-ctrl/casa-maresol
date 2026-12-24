@@ -1,22 +1,35 @@
-# tour.qiuagency.com · Casa Maresol
-Concepto de Qiu Agency: tour 3D de un apartamento **ficticio** frente a la bahía de Miami, hecho para ofrecer este servicio a anfitriones y operadores de alquiler vacacional. No se alquila y no tiene relación con Airbnb.
+# Casas conceptuales de Qiu Agency · tour.qiuagency.com
 
-- `index.html`, `site.css`, `app.js`: el sitio. Sin librerías ni compilación; el visor 360° es WebGL propio.
-- `pano/`: 5 espacios × 2 luces (`day`, `sunset`), en 4K y en versión ligera (`-s`) que carga primero.
-- `img/`, `email/`: vistas sacadas de los mismos panoramas. `email/` lo usan los correos de Qiu OS.
-- `fuente/`: el apartamento en Blender (Python, `pip install bpy`). `apto.py` modela y renderiza, `plano.py` hace el plano sin techo, `medios.sh` convierte todo a los archivos del sitio.
+Diez propiedades ficticias de Miami que se recorren en 3D desde el navegador. Son la demostración del servicio de tours para anfitriones de alquiler vacacional. Ninguna es real ni tiene relación con Airbnb.
 
-## Acceso privado
-La portada y la sala se ven sin pase. El recorrido completo se abre con un enlace `/?v=PASE`, que funciona **una sola vez** y dura 60 minutos. El pase se gasta al tocar el botón, no al cargar la página, para que no lo consuma un filtro de correo. Lo controla Supabase (`supabase/pases-tour.sql` en el repositorio `qiu-agency`). Los archivos de `pano/` son públicos: el pase protege la visita, no guarda secretos.
+| Propiedad | Dirección |
+| --- | --- |
+| Casa Maresol | `/` |
+| Villa Coralina | `/villa-coralina/` |
+| Penthouse Ámbar | `/penthouse-ambar/` |
+| Nocturna 41 | `/nocturna-41/` |
+| Estudio Mural | `/estudio-mural/` |
+| Suite Marea | `/suite-marea/` |
+| Casa Mandarina | `/casa-mandarina/` |
+| Casa Duna | `/casa-duna/` |
+| Casa Kumo | `/casa-kumo/` |
+| Casa Jazmín | `/casa-jazmin/` |
+| Las diez juntas | `/homes/` |
 
-## Enlaces útiles
-- `/?lang=es` o `/?lang=en` fija el idioma.
-- `/#kitchen`, `/#bedroom`, `/#bathroom`, `/#terrace` abren el tour en ese espacio si la visita privada sigue abierta.
+## Cómo funciona
+- `motor/tour3d.js`: visor WebGL2 propio, sin librerías. Carga la geometría de la casa y le proyecta los panoramas renderizados en Blender. Así, parado en un punto se ve el render exacto y al caminar hay perspectiva real.
+- `motor/sitio.js` y `motor/sitio.css`: portada con vuelo al hacer scroll, interfaz del tour, plano, comparación día/atardecer, fechas y pase privado.
+- `sitio/datos.py`: nombre, textos en inglés y español, colores, tipografías y tarifas de muestra de cada propiedad.
+- `sitio/construir.py`: arma cada sitio a partir de los renders.
 
-## Cambiar textos y tarifas
-Los textos en inglés están en `index.html` y los de español al inicio de `app.js` (`ES`). Las tarifas de muestra están en `rate` y `CLEAN`. La oferta de Navidad ($799, regular $1,000) aparece en `index.html` (`offerA`, `offerB`, `waBtn`) y en `app.js`: cámbiala al terminar.
+## Cambiar un texto, un color o una tarifa
+Edita `sitio/datos.py` y ejecuta `python3 sitio/construir.py x x --solo-html`. No necesita renders.
 
-## Publicación
-GitHub Pages desde `main`. Dominio en `CNAME`; en GoDaddy, CNAME `tour` → `jesusrojasquero94-ctrl.github.io`.
+## Volver a renderizar
+1. `fuente/kit.py` es la biblioteca (muros, materiales, muebles, vistas) y `fuente/casas.py` tiene las diez propiedades.
+2. En la rama `render-prueba`, escribe en `fuente/trabajos.json` qué renderizar y súbelo: GitHub Actions lo hace en paralelo y deja las imágenes en ramas `r/...`.
+3. `python3 fuente/malla.py casa carpeta` exporta la maqueta ligera.
+4. `python3 sitio/construir.py carpeta_renders carpeta_mallas casa` arma el sitio.
 
-Sitio desarrollado por Qiu Agency, de Qiu Capital Group C.A.
+## Pase privado
+El recorrido a pie se abre con un enlace `?v=...` de un solo uso. Las funciones están en Supabase (`qiu-agency/supabase/pases-tour.sql`). Los pases nunca se guardan en este repositorio. Un mismo pase abre cualquiera de las diez propiedades.

@@ -49,7 +49,7 @@ vx=np.floor((P-P.min(0))/.6).astype(np.int64); dm=vx.max(0)+1; key=vx[:,0]*dm[1]
 for l_ in luces:
     r=np.clip((ac[l_].mean(1)+4)/(base.mean(1)+12),.05,1.5); s=np.bincount(key[ok],r[ok],tot).reshape(dm); c=np.bincount(key[ok],minlength=tot).astype(float).reshape(dm)
     from scipy.ndimage import gaussian_filter as gf
-    s1,c1=gf(s,.8),gf(c,.8); s3,c3=gf(s,3),gf(c,3); rr=np.where(c1>5,s1/(c1+1e-9),(s3+.35*1e-3)/(c3+1e-3)).reshape(-1); no_=~ok; ac[l_][no_]=base[no_]*np.clip(rr[key[no_]],.08,1.1)[:,None]*.92
+    s1,c1=gf(s,.8),gf(c,.8); s3,c3=gf(s,3),gf(c,3); rr=np.where(c1>5,s1/(c1+1e-9),(s3+.35*1e-3)/(c3+1e-3)).reshape(-1); no_=~ok; ac[l_][no_]=base[no_]*np.clip(rr[key[no_]],.86 if l_=='dia' else .4,1.08)[:,None]*.95
     I=np.zeros((S*S,3),np.float32); I[ix]=ac[l_]; I=I.reshape(S,S,3); m=np.zeros(S*S,np.uint8); m[ix]=1; m=m.reshape(S,S); I=np.clip(I,0,255)
     for _ in range(5): bl=cv2.blur(I*m[...,None],(3,3)); wb=cv2.blur(m.astype(np.float32),(3,3)); nu=(m==0)&(wb>0); I[nu]=bl[nu]/wb[nu][:,None]; m[nu]=1
     I[m==0]=I[ix.size and m>0].mean(0) if False else (128,122,112); cv2.imwrite(f'{ds}/maqueta-{ {"dia":"day","noche":"sunset"}[l_] }.webp',I[:,:,::-1].astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,80])
@@ -58,4 +58,4 @@ sV,sF,sC=z['sV'].astype(np.float32),z['sF'].astype(np.int64),z['sC'].astype(np.u
 if len(sV): cc[len(V):,:3]=sC; cc[len(V):,3]=2
 I=np.concatenate([F.reshape(-1).astype(np.int64),sF.reshape(-1)+len(V)]); dl=lambda a:np.diff(a.astype(np.int64),axis=0,prepend=np.zeros((1,)+a.shape[1:],np.int64)); zz=lambda a:np.where(a>=0,2*a,-2*a-1)
 di=zz(dl(I)).astype(np.uint32); body=b''.join([dl(q[:,j]).astype(np.uint16).view(np.uint8).reshape(-1,2).T.tobytes() for j in range(3)]+[dl(u16[:,j]).astype(np.uint16).view(np.uint8).reshape(-1,2).T.tobytes() for j in range(2)]+[cc.T.tobytes(),di.view(np.uint8).reshape(-1,4).T.tobytes()])
-hd=struct.pack('<4I6f',len(A_),len(I),len(F)*3,0,*lo,*hi); open(f'{ds}/maqueta.bin','wb').write(gzip.compress(hd+body,9)); json.dump(dict(nod=nod,lk=z['lk'].tolist(),H=H),open(f'{ds}/red.json','w')); print('bin',os.path.getsize(f'{ds}/maqueta.bin')//1024,'KB','atlas',os.path.getsize(f'{ds}/maqueta-day.webp')//1024,'KB')
+hd=struct.pack('<4I6f',len(A_),len(I),len(F)*3,0,*lo,*hi); open(f'{ds}/maqueta.bin','wb').write(gzip.compress(hd+body,9)); json.dump(dict(nod=nod,lk=z['lk'].tolist(),via=json.loads(str(z['via'])),H=H),open(f'{ds}/red.json','w')); print('bin',os.path.getsize(f'{ds}/maqueta.bin')//1024,'KB','atlas',os.path.getsize(f'{ds}/maqueta-day.webp')//1024,'KB')

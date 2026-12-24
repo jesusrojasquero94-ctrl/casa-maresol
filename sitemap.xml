@@ -1,2 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://tour.qiuagency.com/</loc><lastmod>2026-12-24</lastmod></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://tour.qiuagency.com/</loc></url>
+<url><loc>https://tour.qiuagency.com/homes/</loc></url>
+<url><loc>https://tour.qiuagency.com/villa-coralina/</loc></url>
+<url><loc>https://tour.qiuagency.com/penthouse-ambar/</loc></url>
+<url><loc>https://tour.qiuagency.com/nocturna-41/</loc></url>
+<url><loc>https://tour.qiuagency.com/estudio-mural/</loc></url>
+<url><loc>https://tour.qiuagency.com/suite-marea/</loc></url>
+<url><loc>https://tour.qiuagency.com/casa-mandarina/</loc></url>
+<url><loc>https://tour.qiuagency.com/casa-duna/</loc></url>
+<url><loc>https://tour.qiuagency.com/casa-kumo/</loc></url>
+<url><loc>https://tour.qiuagency.com/casa-jazmin/</loc></url>
+</urlset>

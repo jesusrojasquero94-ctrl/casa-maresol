@@ -27,7 +27,7 @@ void main(){
   vec3 g=normalize(cross(dFdx(P),dFdy(P)));vec3 c;
   if(K==2){if(m<.35)discard;float s=.5+.5*abs(dot(g,normalize(vec3(.4,.5,.8))));c=C*s*mix(vec3(1.05,1.02,.95),vec3(.42,.4,.55),lum);}
   else{
-    if(K==1&&m>.01){float n=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00583))));if(n<m*4.)discard;}
+    if(K==1&&m>.0){float n=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00583)))),q=max(smoothstep(H-.42,H-.12,cam.z),smoothstep(.5,.9,m));if(n<q)discard;}
     c=mix(texture(tD,U).rgb,texture(tN,U).rgb,lum);
     if(m<.999){
       vec3 a=P-nA,b=P-nB;float la=length(a),lb=length(b);
@@ -47,16 +47,16 @@ const VF = `#version 300 es
 out vec2 v;void main(){v=vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.;gl_Position=vec4(v,1.,1.);}`;
 const FF = `#version 300 es
 precision highp float;in vec2 v;out vec4 o;${COMUN}
-uniform mat3 R;uniform vec2 s;uniform vec3 f0,f1;
-void main(){vec3 d=normalize(R*vec3(v*s,1.));vec3 g=mix(f1,f0,smoothstep(-1.,1.,v.y+.25*v.x));
-  if(m<.999){float a=step(62.,dist(zA,d)),b=step(62.,dist(zB,d));a=max(a,cer*(1.-step(.5,t)));b=max(b,cer*step(.5,t));float wA=(1.-t)*a+.0005,wB=t*b+.0005*t;vec3 q=(pan(aD,aN,d)*wA+pan(bD,bN,d)*wB)/(wA+wB);g=mix(hora(q),g,smoothstep(0.,.6,m));}
+uniform mat3 R;uniform vec2 s,of;uniform vec3 f0,f1;uniform float alto;
+void main(){vec3 d=normalize(R*vec3((v-of)*s,1.));vec3 g=mix(f1,f0,smoothstep(-1.,1.,v.y+.25*v.x));
+  if(m<.999){float a=step(62.,dist(zA,d)),b=step(62.,dist(zB,d));a=max(a,cer*(1.-step(.5,t)));b=max(b,cer*step(.5,t));float wA=(1.-t)*a+.0005,wB=t*b+.0005*t;vec3 q=(pan(aD,aN,d)*wA+pan(bD,bN,d)*wB)/(wA+wB);g=mix(hora(q),g,max(alto,smoothstep(.3,.9,m)));}
   o=vec4(g,1.);}`;
 const VZ = `#version 300 es
 precision highp float;layout(location=0)in vec3 p;layout(location=2)in vec4 c;uniform mat4 VP;uniform vec3 lo,sz;out vec3 P;flat out int K;void main(){P=lo+p*sz;K=int(c.a*255.+.5);gl_Position=VP*vec4(P,1.);}`;
 const FZ = `#version 300 es
 precision highp float;in vec3 P;flat in int K;uniform vec3 n;out vec4 o;void main(){if(K==2)discard;float d=min(length(P-n)/64.,.9999)*255.;o=vec4(floor(d)/255.,fract(d),0.,1.);}`;
 
-function persp(ty, asp, n, f) { const r = new Float32Array(16); r[0] = 1 / (ty * asp); r[5] = 1 / ty; r[10] = (f + n) / (n - f); r[11] = -1; r[14] = 2 * f * n / (n - f); return r; }
+function persp(ty, asp, n, f, ox = 0, oy = 0) { const r = new Float32Array(16); r[8] = -ox; r[9] = -oy; r[0] = 1 / (ty * asp); r[5] = 1 / ty; r[10] = (f + n) / (n - f); r[11] = -1; r[14] = 2 * f * n / (n - f); return r; }
 function look(p, f, up) { const s = norm(cross(f, up)), u = cross(s, f); return new Float32Array([s[0], u[0], -f[0], 0, s[1], u[1], -f[1], 0, s[2], u[2], -f[2], 0, -dot(s, p), -dot(u, p), dot(f, p), 1]); }
 function mul(a, b) { const r = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; r[i * 4 + j] = s; } return r; }
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -102,6 +102,7 @@ export async function crearTour({ canvas, base, fondo, tinte, onFrame, onNodo, o
   listoAtlas = atlas('day').then(t => { mD = t; if (mN === gris) mN = t; }); listoAtlas.then(() => atlas('sunset')).then(t => { mN = t; });
 
   const NOD = red.nod, KEYS = Object.keys(NOD), pos = k => NOD[k].slice(0, 3), vec = Object.fromEntries(KEYS.map(k => [k, {}])); for (const [i, j, d] of red.lk) { vec[KEYS[i]][KEYS[j]] = d; vec[KEYS[j]][KEYS[i]] = d; }
+  const via = {}; for (const [i, j, x, y] of red.via || []) via[KEYS[i] + '|' + KEYS[j]] = via[KEYS[j] + '|' + KEYS[i]] = [x, y];
   const cache = {}, zc = {};
   const ent = (k, l) => cache[k + '-' + l] ??= { id: k + '-' + l, t: null, hi: false, usado: 0 };
   function baja(k, l) { const c = ent(k, l); return c.p ??= tex(`${base}pano/${c.id}-s.webp`).then(([t, , im]) => { par(0, 1); im.close(); if (c.hi) gl.deleteTexture(t); else c.t = t; sucio = true; }).catch(e => { c.p = null; throw e; }); }
@@ -117,20 +118,20 @@ export async function crearTour({ canvas, base, fondo, tinte, onFrame, onNodo, o
   }
 
   /* ---------- cámara y estado ---------- */
-  const ini = KEYS.find(k => k === 'sala') || KEYS[0], cx = (lo[0] + hi[0]) / 2, S = { A: ini, B: ini, t: 0, lum: 0, m: 1, cut: -1, lon: NOD[ini][3], lat: -4, fov: 74, p: pos(ini), az: 28, el: 38, d: 1, cx: 0, cy: 0, corr: 0, vx: 0, vy: 0, cur: null, ayuda: 1, on: false };
+  const ini = KEYS.find(k => k === 'sala') || KEYS[0], cx = (lo[0] + hi[0]) / 2, S = { A: ini, B: ini, t: 0, lum: 0, m: 1, cut: -1, lon: NOD[ini][3], lat: -4, fov: 74, p: pos(ini), az: 28, el: 38, d: 1, cx: 0, cy: 0, ox: 0, oy: 0, vx: 0, vy: 0, cur: null, ayuda: 1, on: false };
   // encuadre de la maqueta: el interior manda, no el jardín
   const xs = KEYS.map(k => NOD[k][0]), ys = KEYS.map(k => NOD[k][1]); const bx = [Math.min(...xs) - 3, Math.max(...xs) + 3], byy = [Math.min(...ys) - 2.5, Math.max(...ys) + 2.5]; const CX = (Math.max(lo[0], bx[0]) + Math.min(hi[0], bx[1])) / 2, CY = (Math.max(lo[1], byy[0]) + Math.min(hi[1], byy[1])) / 2, RAY = Math.hypot(Math.min(hi[0], bx[1]) - Math.max(lo[0], bx[0]), Math.min(hi[1], byy[1]) - Math.max(lo[1], byy[0])) / 2;
-  let W = 1, Hh = 1, tx = 1, ty = 1, vp = new Float32Array(16), cam = { p: [0, 0, 0], f: [0, 1, 0] };
+  let ofx = 0, ofy = 0, W = 1, Hh = 1, tx = 1, ty = 1, vp = new Float32Array(16), cam = { p: [0, 0, 0], f: [0, 1, 0] };
   const f0 = hex(fondo[0]), f1 = hex(fondo[1]), tn = hex(tinte);
   function medir() { const d = Math.min(devicePixelRatio || 1, movil ? 1.75 : 2); W = canvas.clientWidth; Hh = canvas.clientHeight; const w = Math.max(1, Math.round(W * d)), h = Math.max(1, Math.round(Hh * d)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; } sucio = true; }
-  const orbita = () => { const asp = W / Hh, dist = RAY / Math.tan(17 * RAD) / Math.min(1.12, Math.max(.52, asp * .82)) * .8 * S.d, f = fwd(S.az + 180, -S.el); return { f, p: [CX + S.cx - f[0] * dist, CY + S.cy - f[1] * dist, .8 - f[2] * dist], fov: 34 }; };
+  const orbita = () => { const asp = W / Hh, dist = RAY / Math.tan(17 * RAD) / Math.min(1.12, Math.max(.52, asp * .82)) * .8 * S.d, f = fwd(S.az + 180, -S.el); return { f, p: [CX + S.cx - f[0] * dist, CY + S.cy - f[1] * dist, .8 - f[2] * dist], fov: 34, dist }; };
   function camara() {                        // m: 0 dentro, 1 maqueta. El vuelo mezcla ambas.
     const k = S.vuelo ?? S.m, a = { p: S.p, f: fwd(S.lon, S.lat), fov: S.fov }, b = orbita(), asp = W / Hh; let e = k;
-    const p = [mix(a.p[0], b.p[0], e), mix(a.p[1], b.p[1], e), mix(a.p[2], b.p[2], Math.pow(e, .8))]; let f = norm([mix(a.f[0], b.f[0], e), mix(a.f[1], b.f[1], e), mix(a.f[2], b.f[2], Math.pow(e, .7))]); const fo = mix(a.fov, b.fov, e);
-    ty = Hh > W ? Math.tan((fo + 4 * (1 - e)) * RAD / 2) : Math.tan(fo * RAD / 2) / mix(Math.max(1, asp / 1.35), 1, e); tx = ty * asp; cam = { p, f }; const v = look(p, f, [0, 0, 1]); vp = mul(persp(ty, asp, mix(.04, .5, e), 260), v); const s = norm(cross(f, [0, 0, 1])), u = cross(s, f); cam.s = s; cam.u = u;
+    const p = [mix(a.p[0], b.p[0], e), mix(a.p[1], b.p[1], e), mix(a.p[2], b.p[2], Math.pow(e, .8))]; const q = [0, 1, 2].map(i => mix(a.p[i] + a.f[i] * 4, b.p[i] + b.f[i] * b.dist, e)); let f = norm(sub(q, p)); const fo = mix(a.fov, b.fov, e);
+    ty = Hh > W ? Math.tan((fo + 4 * (1 - e)) * RAD / 2) : Math.tan(fo * RAD / 2) / mix(Math.max(1, asp / 1.35), 1, e); tx = ty * asp; cam = { p, f }; const v = look(p, f, [0, 0, 1]); ofx = S.ox * smooth(.35, 1, e); ofy = S.oy * smooth(.35, 1, e); vp = mul(persp(ty, asp, mix(.04, .5, e), 260, ofx, ofy), v); const s = norm(cross(f, [0, 0, 1])), u = cross(s, f); cam.s = s; cam.u = u;
   }
   const proy = p => { const x = vp[0] * p[0] + vp[4] * p[1] + vp[8] * p[2] + vp[12], y = vp[1] * p[0] + vp[5] * p[1] + vp[9] * p[2] + vp[13], w = vp[3] * p[0] + vp[7] * p[1] + vp[11] * p[2] + vp[15]; return w > .05 ? [(x / w * .5 + .5) * W, (.5 - y / w * .5) * Hh, w] : null; };
-  const rayoEn = (x, y) => { const a = (x / W * 2 - 1) * tx, b = (1 - y / Hh * 2) * ty; return norm([0, 1, 2].map(i => cam.f[i] + cam.s[i] * a + cam.u[i] * b)); };
+  const rayoEn = (x, y) => { const a = (x / W * 2 - 1 - ofx) * tx, b = (1 - y / Hh * 2 - ofy) * ty; return norm([0, 1, 2].map(i => cam.f[i] + cam.s[i] * a + cam.u[i] * b)); };
   const toca = (x, y) => rayo(cam.p, rayoEn(x, y), S.m > .3);
 
   const bind = (i, t, cube) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(cube ? gl.TEXTURE_CUBE_MAP : gl.TEXTURE_2D, t); };
@@ -140,8 +141,8 @@ export async function crearTour({ canvas, base, fondo, tinte, onFrame, onNodo, o
     bind(0, aD); bind(1, aN); bind(2, bD); bind(3, bN); bind(4, zA, 1); bind(5, zB, 1); bind(6, mD); bind(7, mN);
     const en = S.t < .5 ? S.A : S.B, cer = S.vuelo ? 0 : 1 - smooth(.02, .22, len(sub(S.p, pos(en))));
     gl.viewport(0, 0, canvas.width, canvas.height); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(vao); gl.useProgram(B.p); const comun = u => { gl.uniform3fv(u.nA, pos(S.A)); gl.uniform3fv(u.nB, pos(S.B)); gl.uniform1f(u.t, S.t); gl.uniform1f(u.lum, S.lum); gl.uniform1f(u.m, S.m); gl.uniform1f(u.cer, cer); };
-    comun(B.u); gl.uniformMatrix3fv(B.u.R, false, new Float32Array([...cam.s, ...cam.u, ...cam.f])); gl.uniform2f(B.u.s, tx, ty); const os = 1 - .72 * S.lum; gl.uniform3f(B.u.f0, f0[0] * os, f0[1] * os, f0[2] * (os + .06 * S.lum)); gl.uniform3f(B.u.f1, f1[0] * os, f1[1] * os, f1[2] * (os + .06 * S.lum)); gl.drawArrays(gl.TRIANGLES, 0, 3);
-    gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(G.p); comun(G.u); gl.uniformMatrix4fv(G.u.VP, false, vp); gl.uniform3fv(G.u.lo, lo); gl.uniform3fv(G.u.sz, sz); gl.uniform1f(G.u.cut, S.cut < 0 ? -9 : S.cut); gl.uniform1f(G.u.H, red.H); gl.uniform1f(G.u.time, calm ? 0 : now / 1000); gl.uniform3fv(G.u.tint, tn);
+    comun(B.u); gl.uniformMatrix3fv(B.u.R, false, new Float32Array([...cam.s, ...cam.u, ...cam.f])); gl.uniform2f(B.u.s, tx, ty); gl.uniform2f(B.u.of, ofx, ofy); gl.uniform1f(B.u.alto, S.vuelo == null ? 0 : smooth(red.H - .5, red.H + .5, cam.p[2])); const os = 1 - .72 * S.lum; gl.uniform3f(B.u.f0, f0[0] * os, f0[1] * os, f0[2] * (os + .06 * S.lum)); gl.uniform3f(B.u.f1, f1[0] * os, f1[1] * os, f1[2] * (os + .06 * S.lum)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.enable(gl.DEPTH_TEST); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(G.p); comun(G.u); gl.uniformMatrix4fv(G.u.VP, false, vp); gl.uniform3fv(G.u.lo, lo); gl.uniform3fv(G.u.sz, sz); gl.uniform1f(G.u.cut, S.cut < 0 ? -9 : S.cut); gl.uniform1f(G.u.H, red.H); gl.uniform3fv(G.u.cam, cam.p); gl.uniform1f(G.u.time, calm ? 0 : now / 1000); gl.uniform3fv(G.u.tint, tn);
     const cu = S.cur; gl.uniform4f(G.u.cur, cu ? cu.p[0] : 0, cu ? cu.p[1] : 0, cu ? cu.p[2] : 0, cu && S.m < .5 ? (Math.abs(cu.n[2]) > .8 && cu.p[2] < .2 ? .24 : .07) * Math.max(.5, Math.min(1.6, cu.d / 3)) : 0);
     const P = new Float32Array(42); let n = 0; if (S.on && S.m < .5) for (const k of KEYS) if (k !== en && n < 14) { P[n * 3] = NOD[k][0]; P[n * 3 + 1] = NOD[k][1]; P[n * 3 + 2] = S.meta === k ? 1 : .8; n++; } gl.uniform3fv(G.u.pts, P); gl.uniform1i(G.u.np, n);
     gl.drawElements(gl.TRIANGLES, ni, gl.UNSIGNED_INT, 0);
@@ -164,8 +165,8 @@ export async function crearTour({ canvas, base, fondo, tinte, onFrame, onNodo, o
   function luces() { return S.lum < .02 ? ['day'] : S.lum > .98 ? ['sunset'] : ['day', 'sunset']; }
   function nitido() { for (const l of luces()) alta(S.B, l); }
   async function paso(k, ms, curva, me) {
-    await Promise.all(luces().map(l => baja(k, l).catch(() => {}))); if (me !== turno) return false; S.B = k; S.t = 0; prof(k); const a = [...S.p], b = pos(k); S.meta = k;
-    const ok = await anima(ms, t => { const e = curva(t); S.t = e; S.p = [mix(a[0], b[0], e), mix(a[1], b[1], e), mix(a[2], b[2], e)]; }, 'anda'); if (!ok || me !== turno) return false; S.A = k; S.t = 0; S.p = b; S.meta = null; return true;
+    await Promise.all(luces().map(l => baja(k, l).catch(() => {}))); if (me !== turno) return false; S.B = k; S.t = 0; prof(k); const a = [...S.p], b = pos(k), v = via[S.A + '|' + k], L1 = v ? Math.hypot(v[0] - a[0], v[1] - a[1]) : 0, L2 = v ? Math.hypot(v[0] - b[0], v[1] - b[1]) : 0, c = L1 / (L1 + L2 || 1); S.meta = k;
+    const ok = await anima(ms, t => { const e = curva(t); S.t = e; let x = mix(a[0], b[0], e), y = mix(a[1], b[1], e); if (v) { const u = e < c ? e / c : (e - c) / (1 - c), q = e < c ? [a, v] : [v, b]; x = mix(q[0][0], q[1][0], u); y = mix(q[0][1], q[1][1], u); } S.p = [x, y, mix(a[2], b[2], e)]; }, 'anda'); if (!ok || me !== turno) return false; S.A = k; S.t = 0; S.p = b; S.meta = null; return true;
   }
   function ruta(a, b) { const D = { [a]: 0 }, P = {}, Q = new Set(KEYS); while (Q.size) { let u = null; for (const k of Q) if (D[k] !== undefined && (u === null || D[k] < D[u])) u = k; if (u === null || u === b) break; Q.delete(u); for (const [v, d] of Object.entries(vec[u])) { const n = D[u] + d + .6; if (D[v] === undefined || n < D[v]) { D[v] = n; P[v] = u; } } } const r = []; for (let k = b; k && k !== a; k = P[k]) r.unshift(k); return r; }
   const gira = (lon, lat, ms) => { const a = S.lon, d = ((lon - a + 540) % 360) - 180, b = S.lat; S.vx = S.vy = 0; corta('mira'); return anima(ms, t => { const e = ease(t); S.lon = a + d * e; S.lat = b + (lat - b) * e; }, 'mira'); };
