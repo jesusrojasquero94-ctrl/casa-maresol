@@ -106,7 +106,7 @@ def materiales(noche,**k):
     M.cane=wood('cane',*p['cana'],'Z',scale=2.2,rough=.5); M.ceramg=princ('c1',p['cer1'],.12,coat=.5); M.ceramc=princ('c2',p['cer2'],.2,coat=.4); M.ceram=princ('c3',p['cer3'],.32,bump=(14,.08,.006)); M.terra=princ('mac',p['maceta'],.8,bump=(40,.2,.004))
     M.glass=window_glass('glass',.95 if noche else p['tinte']); M.bulb=emis('bulb',p['luz'],26 if noche else 5)
     cu=p['cuadros']; M.bookc=[princ('bk%d'%i,c,.7) for i,c in enumerate(cu+['F3EBDD','C9D8CF'])]; M.cu=cu; M.noche=noche
-    M.lisa=princ('lisa',p['acento'],.35,coat=.2); M.arena=princ('arena','EADFC8',.95,bump=(3,.5,.05)); M.cesped=fabric('cesped','5E8A3E','3F6B2C',scale=60,bump=1.0,sheen=0); M.vela=princ('velo','F6F2EA',.9)
+    M.lisa=princ('lisa',p['acento'],.35,coat=.2); M.arena=princ('arena','CDB990',.95,bump=(3,.5,.05)); M.cesped=fabric('cesped','5E8A3E','3F6B2C',scale=60,bump=1.0,sheen=0); M.vela=princ('velo','F6F2EA',.9)
     return p
 
 # ---------------------------------------------------------------- arquitectura
@@ -180,7 +180,7 @@ def focos(pts):
 def relleno(cuartos,noche,k=1.0):
     """Luz suave de relleno por cuarto: (x0,x1,y0,y1,intensidad)."""
     for x0,x1,y0,y1,e in cuartos:
-        l=D.lights.new('a','AREA'); l.shape='RECTANGLE'; l.size=(x1-x0)*.75; l.size_y=(y1-y0)*.75; l.energy=e*(x1-x0)*(y1-y0)*(1.9 if noche else 2.7)*k; l.color=(1,.8,.58) if noche else (1,.94,.86); o=link(D.objects.new('a',l)); o.location=((x0+x1)/2,(y0+y1)/2,A.H-.19); o.visible_camera=False; o.visible_glossy=False
+        l=D.lights.new('a','AREA'); l.shape='RECTANGLE'; l.size=(x1-x0)*.75; l.size_y=(y1-y0)*.75; l.energy=e*(x1-x0)*(y1-y0)*(1.35 if noche else 2.7)*k; l.color=(1,.8,.58) if noche else (1,.94,.86); o=link(D.objects.new('a',l)); o.location=((x0+x1)/2,(y0+y1)/2,A.H-.19); o.visible_camera=False; o.visible_glossy=False
 
 # ---------------------------------------------------------------- muebles (origen al centro, frente hacia -y)
 def cama(tipo='canales',w=1.92,ropa=None,manta=None,coj=None):
@@ -409,12 +409,11 @@ def piscina(x0,x1,y0,y1,noche,z=0,prof=1.3,tile=None,borde=None):
     box('pif',x0-.1,x1+.1,y0-.1,y1+.1,zf-.1,zf,t)
     for a in ((x0-.1,x0,y0-.1,y1+.1),(x1,x1+.1,y0-.1,y1+.1),(x0,x1,y0-.1,y0),(x0,x1,y1,y1+.1)): box('pim',*a,zf,z-.03,t)
     for a in ((x0-.35,x0+.02,y0-.35,y1+.35),(x1-.02,x1+.35,y0-.35,y1+.35),(x0,x1,y0-.35,y0+.02),(x0,x1,y1-.02,y1+.35)): box('pib',*a,z-.05,z+.025,b,.008,2)
-    for i in range(3): box('pie',x0,x0+1.5,y0,y0+.35*(3-i),zf,z-.3*(3-i)+.0 if False else zf+(prof-.25)*(i+1)/3.3,t)
     w=mesh('agu',[(x0,y0,z-.09),(x1,y0,z-.09),(x1,y1,z-.09),(x0,y1,z-.09)],[(0,1,2,3)],agua_piscina(noche))
     if noche:
         lz=emis('luzp','BFF3FF',30)
         for x in (x0+(x1-x0)*.25,x0+(x1-x0)*.75): cyl('lzp',.09,0,.01,0,0,lz,24).rotation_euler=(pi/2,0,0); D.objects[-1] if False else None; bpy.context.scene.collection.objects[-1].location=(x,y0+.012,z-.62)
-        l=D.lights.new('lp','AREA'); l.size=x1-x0-.6; l.shape='RECTANGLE'; l.size_y=.5; l.energy=160; l.color=(.6,.95,1); o=link(D.objects.new('lp',l)); o.location=((x0+x1)/2,(y0+y1)/2,z-.14); o.visible_camera=False; o.visible_glossy=False
+        l=D.lights.new('lp','AREA'); l.size=x1-x0-.6; l.shape='RECTANGLE'; l.size_y=.5; l.energy=95; l.color=(.6,.95,1); o=link(D.objects.new('lp',l)); o.location=((x0+x1)/2,(y0+y1)/2,z-.14); o.visible_camera=False; o.visible_glossy=False
     return w
 
 # ---------------------------------------------------------------- vegetacion exterior
@@ -483,7 +482,9 @@ def torres(noche):
         for k,v in (('Scale',1),('Brick Width',w),('Row Height',h),('Mortar Size',mort),('Color1',(0,0,0,1)),('Color2',(1,1,1,1)),('Bias',0)): br.inputs[k].default_value=v
         L(uv,br.inputs['Vector']); p=_p(t); mx=N(t,'ShaderNodeMix',data_type='RGBA'); mx.inputs[6].default_value=hexc(vid); mx.inputs[7].default_value=hexc(col); L(br.outputs['Fac'],mx.inputs[0]); L(mx.outputs[2],p.inputs['Base Color']); mr=N(t,'ShaderNodeMapRange'); mr.inputs['To Min'].default_value=.1; mr.inputs['To Max'].default_value=.75; L(br.outputs['Fac'],mr.inputs[0]); L(mr.outputs[0],p.inputs['Roughness'])
         if noche:
-            g=N(t,'ShaderNodeSeparateColor'); L(br.outputs['Color'],g.inputs[0]); a=N(t,'ShaderNodeMath',operation='GREATER_THAN'); a.inputs[1].default_value=1-frac; L(g.outputs[0],a.inputs[0]); i=N(t,'ShaderNodeMath',operation='SUBTRACT'); i.inputs[0].default_value=1; L(br.outputs['Fac'],i.inputs[1]); u=N(t,'ShaderNodeMath',operation='MULTIPLY'); L(a.outputs[0],u.inputs[0]); L(i.outputs[0],u.inputs[1]); q=N(t,'ShaderNodeMath',operation='MULTIPLY'); q.inputs[1].default_value=.5; L(u.outputs[0],q.inputs[0]); p.inputs['Emission Color'].default_value=hexc('FFCF8F'); L(q.outputs[0],p.inputs['Emission Strength']); m.cycles.emission_sampling='NONE'
+            b2=N(t,'ShaderNodeTexBrick'); b2.offset=0
+            for k,v in (('Scale',1),('Brick Width',2.3),('Row Height',h),('Mortar Size',.32),('Color1',(0,0,0,1)),('Color2',(1,1,1,1)),('Bias',0)): b2.inputs[k].default_value=v
+            L(uv,b2.inputs['Vector']); g=N(t,'ShaderNodeSeparateColor'); L(b2.outputs['Color'],g.inputs[0]); a=N(t,'ShaderNodeMath',operation='GREATER_THAN'); a.inputs[1].default_value=1-frac*.62; L(g.outputs[0],a.inputs[0]); i=N(t,'ShaderNodeMath',operation='SUBTRACT'); i.inputs[0].default_value=1; mxf=N(t,'ShaderNodeMath',operation='MAXIMUM'); L(br.outputs['Fac'],mxf.inputs[0]); L(b2.outputs['Fac'],mxf.inputs[1]); L(mxf.outputs[0],i.inputs[1]); u=N(t,'ShaderNodeMath',operation='MULTIPLY'); L(a.outputs[0],u.inputs[0]); L(i.outputs[0],u.inputs[1]); pw=N(t,'ShaderNodeMath',operation='POWER'); pw.inputs[1].default_value=5; L(g.outputs[0],pw.inputs[0]); q0=N(t,'ShaderNodeMath',operation='MULTIPLY'); L(u.outputs[0],q0.inputs[0]); L(pw.outputs[0],q0.inputs[1]); q=N(t,'ShaderNodeMath',operation='MULTIPLY'); q.inputs[1].default_value=.42; L(q0.outputs[0],q.inputs[0]); p.inputs['Emission Color'].default_value=hexc('FFCF8F'); L(q.outputs[0],p.inputs['Emission Strength']); m.cycles.emission_sampling='NONE'
         L(p.outputs[0],out.inputs[0]); return m
     return [f('t0','E4DED2','4A666F',.42,9.5,3.5,.42),f('t1','AEB9BB','4E6D78',.38,2.4,3.6,.14),f('t2','DCC9B8','46606B',.45,14,3.4,.5),f('t3','7E989F','5E7F8A',.4,1.9,3.7,.1),f('t4','EFEAE0','54747D',.36,24,3.4,.62),f('t5','9FAFB2','3F5C68',.4,1.6,7.2,.12)]
 def vista_ciudad(noche,z,seed=3,frente=70,bahia=900):
@@ -530,7 +531,7 @@ def vista_oceano(noche,z,orilla=60):
     """Playa ancha y mar abierto hasta el horizonte."""
     Q=random.Random(5)
     with lejos():
-        mesh('are',[(-4000,-900,z),(4000,-900,z),(4000,orilla+6,z-.6),(-4000,orilla+6,z-.6)],[(0,1,2,3)],M.arena); mesh('mar',[(-12000,orilla,z-.35),(12000,orilla,z-.35),(12000,16000,z-.35),(-12000,16000,z-.35)],[(0,1,2,3)],agua('mar','0B5470' if not noche else '10283A','2FA3AE' if not noche else '2A5662',.25,.5,.09,orilla))
+        mesh('are',[(-4000,-900,z),(4000,-900,z),(4000,orilla-12,z),(-4000,orilla-12,z),(4000,orilla+30,z-2),(-4000,orilla+30,z-2)],[(0,1,2,3),(3,2,4,5)],M.arena); mesh('mar',[(-12000,orilla-6,z-.35),(12000,orilla-6,z-.35),(12000,16000,z-.35),(-12000,16000,z-.35)],[(0,1,2,3)],agua('mar','0B5470' if not noche else '10283A','2FA3AE' if not noche else '2A5662',.25,.5,.09,orilla))
         for i in range(46):
             x=Q.uniform(-150,150); y=Q.uniform(orilla*.35,orilla-8)
             if abs(x)<5 and y<14: continue
@@ -566,6 +567,12 @@ def cielo(noche,elev=23,rot=33,nubes=1.0):
     A.mundo(noche); s=[n for n in bpy.context.scene.world.node_tree.nodes if n.type=='TEX_SKY'][0]
     if not noche: s.sun_elevation=math.radians(elev); s.sun_rotation=math.radians(rot)
     else: s.sun_rotation=math.radians(rot-95)
+def luz_ext(noche,*ps):
+    """Luces calidas de exterior (solo al atardecer): (x,y,z,tamano,vatios[,hacia arriba])."""
+    if not noche: return
+    for p in ps:
+        l=D.lights.new('e','AREA'); l.size=p[3]; l.energy=p[4]; l.color=(1,.72,.42); o=link(D.objects.new('e',l)); o.location=p[:3]; o.visible_camera=False; o.visible_glossy=False
+        if len(p)>5: o.rotation_euler=(pi,0,0)
 def globo(noche):
     """Vidrio opalino para lamparas de bola."""
     M.globo=emis('globo','FFE6C4',7 if noche else 2.2)

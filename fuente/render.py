@@ -1,6 +1,6 @@
 """Render de las propiedades. python3 render.py casa nodo|planta|previa|todos dia|noche --ancho 4096 --muestras 20 --salida dir"""
 import argparse, math, os, sys, time
-p=argparse.ArgumentParser(); p.add_argument('casa'); p.add_argument('que'); p.add_argument('luz'); p.add_argument('--ancho',type=int,default=4096); p.add_argument('--muestras',type=int,default=20); p.add_argument('--umbral',type=float,default=.03); p.add_argument('--salida',default='out'); a=p.parse_args(); sys.argv=sys.argv[:1]
+p=argparse.ArgumentParser(); p.add_argument('casa'); p.add_argument('que'); p.add_argument('luz'); p.add_argument('--ancho',type=int,default=4096); p.add_argument('--muestras',type=int,default=20); p.add_argument('--umbral',type=float,default=.03); p.add_argument('--previa',action='store_true'); p.add_argument('--salida',default='out'); a=p.parse_args(); sys.argv=sys.argv[:1]
 import bpy, casas, apto as A
 from mathutils import Vector
 t0=time.time(); noche=a.luz=='noche'; nodos=casas.construir(a.casa,noche); a.exposicion=0; A.render_setup(a); sc=bpy.context.scene; ex=casas.C[a.casa]['exp']; os.makedirs(a.salida,exist_ok=True); print('construir',round(time.time()-t0,1),len(bpy.data.objects),'objetos',flush=True)
@@ -18,5 +18,5 @@ if a.que in('planta',):
 else:
     for k in (nodos if a.que in('previa','todos') else a.que.split(',')):
         v=nodos[k]; expo(v)
-        if a.que=='previa': c=cam(k,v[:3],(math.radians(83),0,-math.radians(v[3]))); c.lens_unit='FOV'; c.angle=math.radians(92); tirar(k,a.ancho,int(a.ancho*.64))
+        if a.que=='previa' or a.previa: c=cam(k,v[:3],(math.radians(83),0,-math.radians(v[3]))); c.lens_unit='FOV'; c.angle=math.radians(92); tirar(k,a.ancho,int(a.ancho*.64))
         else: c=cam(k,v[:3],(math.pi/2,0,0)); c.type='PANO'; c.panorama_type='EQUIRECTANGULAR'; tirar(k,a.ancho,a.ancho//2)
