@@ -1,0 +1,16 @@
+name: Renderizar panoramas
+on:
+  push:
+    branches: ["render-prueba"]
+permissions:
+  contents: read
+jobs:
+  prueba:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.13" }
+      - run: nproc; free -g | head -2; pip install -q bpy==5.3.1; sudo apt-get update -qq; sudo apt-get install -y -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libegl1 libsm6 libxkbcommon0 >/dev/null
+      - run: cd fuente && time python apto.py --escena sala --luz dia --ancho 2048 --muestras 11 --umbral .035 --exposicion .7 --salida /tmp/@.png | grep LISTO; ls -la /tmp/*.png
