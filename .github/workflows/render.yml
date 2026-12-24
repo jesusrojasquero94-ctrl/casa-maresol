@@ -4,7 +4,7 @@ on:
     branches: ["render-prueba"]
     paths: ["fuente/trabajos.json"]
 permissions:
-  contents: read
+  contents: write
 jobs:
   lista:
     runs-on: ubuntu-24.04
@@ -27,5 +27,13 @@ jobs:
       - env: { CMD: "${{ matrix.t.c }}" }
         run: |
           cd fuente; mkdir -p out; IFS=';' read -ra P <<< "$CMD"; for c in "${P[@]}"; do timeout 6000 python render.py $c 2>&1 | grep -E "LISTO|construir|Error|error|Trace|File" ; done; ls -la out
-      - uses: actions/upload-artifact@v4
-        with: { name: "${{ matrix.t.n }}", path: fuente/out, compression-level: 0, retention-days: 5 }
+      - env: { N: "${{ matrix.t.n }}", GH: "${{ github.token }}" }
+        run: |
+          cd fuente/out; pip install -q pillow; python - <<'P'
+          import glob,os
+          from PIL import Image
+          for f in glob.glob('*.png'):
+              im=Image.open(f); im.save(f[:-4]+'.webp',quality=88,method=5); os.remove(f)
+          P
+          ls -la; git init -q; git checkout -q -b "r/$N"; git add -A; git -c user.name=render -c user.email=render@users.noreply.github.com commit -qm "$N"
+          git push -qf "https://x-access-token:$GH@github.com/$GITHUB_REPOSITORY" "r/$N"
