@@ -1,7 +1,7 @@
 """Abre todos los sitios publicados en un navegador con 3D y comprueba que la maqueta carga y dibuja."""
 import asyncio, sys
 from playwright.async_api import async_playwright
-B='https://tour.qiuagency.com/'; S=['','villa-coralina/','penthouse-ambar/','nocturna-41/','estudio-mural/','suite-marea/','casa-mandarina/','casa-duna/','casa-kumo/','casa-jazmin/']
+B='https://tour.qiuagency.com/'; S=['','villa-coralina/','penthouse-ambar/','nocturna-41/','estudio-mural/','suite-marea/','casa-mandarina/','casa-duna/','casa-kumo/','casa-jazmin/','isla-marina/']
 async def main():
     mal=0
     async with async_playwright() as p:
