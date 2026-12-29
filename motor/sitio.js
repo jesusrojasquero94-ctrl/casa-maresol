@@ -2,7 +2,9 @@
 import { crearTour } from './tour3d.js';
 const D = JSON.parse(document.getElementById('datos').textContent), $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, tactil = matchMedia('(pointer:coarse)').matches, q = new URLSearchParams(location.search);
-let lang = q.get('lang') || (/^es/i.test(navigator.language) ? 'es' : 'en'); if (lang !== 'es') lang = 'en';
+/* true: cualquiera entra al recorrido sin pase. false: vuelve a pedir el pase privado de un solo uso. */
+const LIBRE = true, EMBED = q.has('embed');
+let lang = q.get('lang') || D.lang || (/^es/i.test(navigator.language) ? 'es' : 'en'); if (lang !== 'es') lang = 'en';
 const L = (en, es) => lang === 'es' ? es : en, li = () => lang === 'es' ? 1 : 0, N = k => D.nodos[k][li()], F = k => D.nodos[k][2 + li()];
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sm = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }, espera = ms => new Promise(r => setTimeout(r, ms));
 const WA = t => 'https://wa.me/584248831167?text=' + encodeURIComponent(t);
@@ -49,7 +51,7 @@ async function enter(k) {
   if (!enter.ya) { enter.ya = 1; di(tactil ? L('Tap the floor to walk. Drag to look around.', 'Toca el piso para caminar. Arrastra para mirar.') : L('Click the floor to walk. Drag to look around.', 'Haz clic en el piso para caminar. Arrastra para mirar.'), 5200); }
 }
 function exit(to) {
-  if (!dentro) return; para(); mide(false); apagaGiro(); T.corta('anda'); T.corta('mira'); T.corta('vuelo'); const S = T.S; S.on = false; S.cur = null; S.vx = S.vy = 0; dentro = false; document.body.classList.remove('in'); $('#ui').hidden = true; di('', 0); ['#cap0', '#cap1', '#cap2'].forEach(s => { $(s).inert = false; }); marca(false); desplaza(); T.medir();
+  if (!dentro) return; if (EMBED) return maqueta(); para(); mide(false); apagaGiro(); T.corta('anda'); T.corta('mira'); T.corta('vuelo'); const S = T.S; S.on = false; S.cur = null; S.vx = S.vy = 0; dentro = false; document.body.classList.remove('in'); $('#ui').hidden = true; di('', 0); ['#cap0', '#cap1', '#cap2'].forEach(s => { $(s).inert = false; }); marca(false); desplaza(); T.medir();
   if (typeof to === 'string') $(to).scrollIntoView({ behavior: 'instant' }); else scrollTo({ top: desde, behavior: 'instant' }); progreso(); pv = p; if (calm) { S.m = 1; S.vuelo = null; T.luz(0); T.toque(); } else portada(true); $('#start').focus({ preventScroll: true });
 }
 const marca = on => { $('#bMaq').setAttribute('aria-pressed', on); document.body.classList.toggle('maq', on); };
@@ -114,6 +116,7 @@ const cmp = $('#cmp'); if (cmp) { const f = () => $('#cmpB').style.setProperty('
 /* ---------- fechas ---------- */
 const now = new Date(); now.setHours(0, 0, 0, 0); let mo = new Date(now.getFullYear(), now.getMonth(), 1), A = null, B = null; const rate = d => (d.getDay() === 5 || d.getDay() === 6) ? D.finde : D.noche, usd = n => (lang === 'es' ? 'US$' : '$') + n.toLocaleString('en-US');
 function cal() {
+  if (!$('#cal')) return;
   const loc = lang === 'es' ? 'es' : 'en-US', c = $('#cal'), y = mo.getFullYear(), m = mo.getMonth(); let t = mo.toLocaleDateString(loc, { month: 'long', year: 'numeric' }); t = t[0].toUpperCase() + t.slice(1);
   c.innerHTML = `<div class="cal-h"><button type="button" aria-label="${L('Previous month', 'Mes anterior')}" ${mo <= now ? 'disabled' : ''}><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><span aria-live="polite">${t}</span><button type="button" aria-label="${L('Next month', 'Mes siguiente')}"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></div><div class="cal-g"></div>`;
   const [a, n] = c.querySelectorAll('.cal-h button'); a.onclick = () => { mo = new Date(y, m - 1, 1); cal(); }; n.onclick = () => { mo = new Date(y, m + 1, 1); cal(); }; const g = c.querySelector('.cal-g'); for (let i = 0; i < 7; i++) { const e = document.createElement('i'); e.textContent = new Date(2026, 1, 1 + i).toLocaleDateString(loc, { weekday: 'short' }).slice(0, 3); g.append(e); }
@@ -130,9 +133,9 @@ function bill(loc) {
 const API = window.TOUR_API || 'https://yzrhuwxfjfxzvybajyoc.supabase.co/rest/v1/rpc/', KEY = 'sb_publishable_mU7mmS_DopRoNy4Io9sEMA_49jZzVi2';
 const rpc = (f, b) => fetch(API + f, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: KEY }, body: JSON.stringify(b) }).then(r => { if (!r.ok) throw r.status; return r.json(); });
 const keep = { get() { try { return localStorage.getItem('maresol'); } catch { return null; } }, set(v) { try { v ? localStorage.setItem('maresol', v) : localStorage.removeItem('maresol'); } catch {} } };
-const P = { pass: q.get('v'), who: '', min: 60, state: 'none', until: 0 }, open = () => P.until > Date.now();
+const P = { pass: q.get('v'), who: '', min: 60, state: 'none', until: 0 }, open = () => LIBRE || P.until > Date.now();
 function grant(r) { P.state = 'open'; P.who = r.empresa || P.who; P.until = Date.now() + r.segundos * 1000; tick(); }
-function tick() { const el = $('#left'); clearTimeout(tick.t); if (open()) { const m = Math.ceil((P.until - Date.now()) / 6e4); el.hidden = m > 600; el.textContent = m + ' min'; el.setAttribute('aria-label', L(`${m} minutes left`, `Quedan ${m} minutos`)); tick.t = setTimeout(tick, 1e4); } else if (P.state === 'open') { P.state = 'ended'; keep.set(''); el.hidden = true; if (dentro) exit(); passUI(); gate(); } }
+function tick() { const el = $('#left'); clearTimeout(tick.t); if (LIBRE) { el.hidden = true; return; } if (open()) { const m = Math.ceil((P.until - Date.now()) / 6e4); el.hidden = m > 600; el.textContent = m + ' min'; el.setAttribute('aria-label', L(`${m} minutes left`, `Quedan ${m} minutos`)); tick.t = setTimeout(tick, 1e4); } else if (P.state === 'open') { P.state = 'ended'; keep.set(''); el.hidden = true; if (dentro) exit(); passUI(); gate(); } }
 let asking = false;
 async function redeem() { if (P.state !== 'ready') { gate(); return false; } if (asking) return false; asking = true; stage.classList.add('carga'); try { const r = await rpc('tour_abrir', { pase: P.pass }); if (r.ok) { keep.set(r.sesion); grant(r); history.replaceState(null, '', location.pathname + '?lang=' + lang + location.hash); } else P.state = 'used'; } catch { P.state = 'error'; } asking = false; stage.classList.remove('carga'); passUI(); if (!open()) gate(); return open(); }
 function gate() {
@@ -140,12 +143,20 @@ function gate() {
   $('#gateH').textContent = t[0]; $('#gateP').textContent = t[1]; const w = $('#gateWa'), fin = P.state === 'ended', me = P.who ? L(` This is ${P.who}.`, ` Somos ${P.who}.`) : ''; w.textContent = fin ? L('Get the $799 price', 'Quiero el precio de US$799') : L('Ask for a link on WhatsApp', 'Pedir un enlace por WhatsApp'); w.href = WA((fin ? L(`Hi Qiu, I saw the ${D.nombre} tour and want the $799 Christmas price.`, `Hola Qiu, vi el tour de ${D.nombre} y quiero el precio de Navidad de US$799.`) : L(`Hi Qiu, could you send me a private link to the ${D.nombre} tour?`, `Hola Qiu, ¿me envían un enlace privado para ver el tour de ${D.nombre}?`)) + me); const d = $('#gate'); if (!d.open) d.showModal();
 }
 function passUI() { const r = P.state === 'ready', n = $('#passNote'); for (const b of [$('#start'), $('#start2')]) b.textContent = fallo ? L('See the rooms', 'Ver los espacios') : r ? L('Open your private tour', 'Abrir tu tour privado') : D.t[b.id][li()]; n.hidden = !r || fallo; if (r) n.textContent = L(`Prepared for ${P.who}. It opens once and stays open for ${P.min} minutes.`, `Preparado para ${P.who}. Se abre una sola vez y dura ${P.min} minutos.`); }
-async function passInit() { const s = keep.get(); try { if (s) { const r = await rpc('tour_sesion', { sesion_id: s }); if (r.ok) { grant(r); passUI(); return; } keep.set(''); } if (P.pass) { const r = await rpc('tour_ver', { pase: P.pass }); P.who = r.empresa; P.min = r.minutos; P.state = r.ok ? 'ready' : 'used'; } } catch { if (P.pass) P.state = 'error'; } passUI(); }
+async function passInit() { if (LIBRE) { passUI(); return; } const s = keep.get(); try { if (s) { const r = await rpc('tour_sesion', { sesion_id: s }); if (r.ok) { grant(r); passUI(); return; } keep.set(''); } if (P.pass) { const r = await rpc('tour_ver', { pase: P.pass }); P.who = r.empresa; P.min = r.minutos; P.state = r.ok ? 'ready' : 'used'; } } catch { if (P.pass) P.state = 'error'; } passUI(); }
 
 /* ---------- idioma e inicio ---------- */
 function habla() {
   document.documentElement.lang = lang; $$('[data-t]').forEach(e => { e.textContent = D.t[e.dataset.t][li()]; }); $$('[data-ta]').forEach(e => e.setAttribute('aria-label', D.t[e.dataset.ta][li()])); $$('[data-tt]').forEach(e => { e.alt = D.t[e.dataset.tt][li()]; }); const b = $('#lang'); b.textContent = lang === 'es' ? 'EN' : 'ES'; b.setAttribute('aria-label', lang === 'es' ? 'Switch to English' : 'Cambiar a español');
-  $('#wa').href = WA(L(`Hi Qiu, I saw ${D.nombre} and want the $799 Christmas price for my rental. My listing: `, `Hola Qiu, vi ${D.nombre} y quiero el precio de Navidad de US$799 para mi propiedad. Mi anuncio: `)); $$('[data-ir]').forEach(a => { a.href = a.dataset.ir + '?lang=' + lang; }); pinta(); passUI(); tick(); cal(); solTxt();
+  $('#wa').href = WA(D.msg ? D.msg[li()] : L(`Hi Qiu, I saw ${D.nombre} and want the $799 Christmas price for my rental. My listing: `, `Hola Qiu, vi ${D.nombre} y quiero el precio de Navidad de US$799 para mi propiedad. Mi anuncio: `)); $$('[data-ir]').forEach(a => { a.href = a.dataset.ir + '?lang=' + lang; }); pinta(); passUI(); tick(); cal(); solTxt();
 }
+async function comparte() {
+  const u = new URL(location.pathname, location.href); u.searchParams.set('lang', lang); if (T && T.S.m < .5) u.searchParams.set('en', T.S.B); const url = u.href, t = `${D.nombre}${T && T.S.m < .5 ? ' · ' + N(T.S.B) : ''}`;
+  if (tactil && navigator.share) { try { await navigator.share({ title: t, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); di(L('Link copied. It opens right on this spot.', 'Enlace copiado. Se abre justo en este punto.')); } catch { di(url, 9000); }
+}
+$('#bCom').onclick = comparte;
+/* ?en=cocina abre el tour parado en ese punto; ?embed lo muestra solo, para incrustarlo en otra pagina */
+const directo = D.orden.includes(q.get('en')) ? q.get('en') : EMBED ? D.ini : null; if (EMBED) document.body.classList.add('embed'); if (directo) lista.then(t => t && enter(directo));
 $('#lang').onclick = () => { lang = lang === 'es' ? 'en' : 'es'; habla(); }; addEventListener('resize', () => { if (!dentro) desplaza(); });
 habla(); passInit(); window.__sitio = { enter, exit, maqueta, mide, recorre, entraEn, clic, get medida() { return medida; }, P };
