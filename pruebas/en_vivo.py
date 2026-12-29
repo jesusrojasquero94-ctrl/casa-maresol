@@ -1,4 +1,4 @@
-"""Abre los diez sitios publicados en un navegador con 3D y comprueba que la maqueta carga y dibuja."""
+"""Abre todos los sitios publicados en un navegador con 3D y comprueba que la maqueta carga y dibuja."""
 import asyncio, sys
 from playwright.async_api import async_playwright
 B='https://tour.qiuagency.com/'; S=['','villa-coralina/','penthouse-ambar/','nocturna-41/','estudio-mural/','suite-marea/','casa-mandarina/','casa-duna/','casa-kumo/','casa-jazmin/']
@@ -19,8 +19,8 @@ async def main():
                 await asyncio.sleep(.5)
                 if ok and await g.evaluate('__tour.S.lum>.95&&__tour.S.m===0'): break
             r=await g.evaluate("({m:__tour?.S.m,luz:__tour?.S.lum,puntos:__tour?.KEYS.length,ancho:document.documentElement.scrollWidth-innerWidth})") if ok else None
-            await g.evaluate("scrollTo({top:0,behavior:'instant'})"); await asyncio.sleep(1); await g.click('#start'); await asyncio.sleep(1.5); puerta=await g.evaluate("document.querySelector('#gate').open"); bien=ok and not err and r['m']==0 and r['luz']>.9 and r['ancho']<=0 and puerta; mal+=not bien
-            print('OK  ' if bien else 'MAL ', '/'+s, r, 'pide pase:',puerta, err[:3],flush=True); await g.close()
+            await g.evaluate("scrollTo({top:0,behavior:'instant'})"); await asyncio.sleep(1); await g.click('#start'); await asyncio.sleep(6); entro=await g.evaluate("document.body.classList.contains('in')&&!document.querySelector('#gate').open"); bien=ok and not err and r['m']==0 and r['luz']>.9 and r['ancho']<=0 and entro; mal+=not bien
+            print('OK  ' if bien else 'MAL ', '/'+s, r, 'entra sin pase:',entro, err[:3],flush=True); await g.close()
         await b.close()
     sys.exit(mal>0)
 asyncio.run(main())

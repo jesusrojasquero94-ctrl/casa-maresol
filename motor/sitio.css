@@ -88,3 +88,8 @@ footer{padding:44px 0 56px;font-size:.98rem}footer .wrap{display:grid;gap:12px}f
 @media(max-width:899px){.portada{height:380vh}.top nav a{display:none}.cap{bottom:28px;max-width:calc(100% - 2*var(--pad))}.cap .lead{margin:12px 0 18px}h1{font-size:clamp(2.2rem,10vw,3.3rem)}.plan-g,.dates-g,.hosts-g{grid-template-columns:1fr}.mosaico{grid-template-columns:1fr 1fr;grid-auto-rows:46vw}.mosaico button,.mosaico button:nth-child(7n+6),.mosaico button:nth-child(7n+7){grid-column:span 1}.mosaico button:nth-child(8){grid-column:span 1}.mosaico button:nth-child(1),.mosaico button:nth-child(6),.mosaico button:last-child{grid-column:span 2}.pared{grid-template-columns:1fr 1fr;grid-auto-rows:58vw}.pared button:nth-child(n){grid-column:auto}.pared button:nth-child(1){grid-column:span 2}.pares{grid-template-columns:1fr}.pares button:nth-child(n){margin-top:0}.fotos em{padding:40px 14px 12px}.fotos b{font-size:1.15rem}.fotos span{font-size:.9rem}.luz .marco{aspect-ratio:4/5}.franja button{flex-basis:84vw}.btn{width:100%}.cap .acts,.acts{width:100%}}
 @media(max-width:899px){.mosaico span,.pared button:nth-child(n+2) span{display:none}}
 @media(prefers-reduced-motion:reduce){.portada{height:auto}*{animation:none!important;transition:none!important}#cap1,#cap2{display:none}}
+
+/* ficha de un inmueble real y version incrustada */
+.ficha{display:grid;gap:0;align-self:center}.ficha div{display:grid;grid-template-columns:minmax(130px,.6fr) 1fr;gap:20px;padding:16px 0;border-top:1.5px solid var(--bg2)}.ficha dt{font-weight:500}.ficha dd{margin:0;font-weight:650}
+@media(max-width:560px){.ficha div{grid-template-columns:1fr;gap:2px}}
+.embed .top,.embed .cap,.embed main,.embed footer,.embed #toDates,.embed #exit{display:none!important}.embed .portada{height:100svh}
