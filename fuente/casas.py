@@ -452,6 +452,131 @@ def ambar(n):
     vista_ciudad(n,-105,9,110,480); cielo(n,27,42); relleno([(0,9,0,7,1.3),(9,14.5,2.9,7,1.25),(9,14.5,0,2.7,2.5)],n)
     return dict(sala=(4.75,4.0,1.55,65),salon2=(7.95,4.75,1.55,235),cocina=(4.45,3.05,1.55,225),cuarto=(11.0,6.0,1.5,115),bano=(11.3,1.75,1.5,175),terraza=(6.9,8.6,1.6,15,'e'),fuego=(9.2,14.2,1.6,205,'e'))
 
+# ================================================================= Propiedad real: MLS-LC-74471, Isla Marina, Lecheria
+# Reconstruida a partir de las doce fotos del aviso. Las medidas son aproximadas (76 m2 publicados); no se agregan muebles que no aparecen.
+def _banqueta_blanca():
+    lathe('bqb',[(0,.0),(.21,0),(.215,.012),(.05,.035),(.03,.06),(.03,.62),(0,.62)],M.brass,(0,0,0),48); tube('bqa',[(-.13,-.12,.24),(0,-.2,.24),(.13,-.12,.24)],.011,M.brass); tube('bqa',[(0,0,.24),(0,-.2,.24)],.011,M.brass)
+    v=[];f=[];n=12
+    for i in range(n+1):
+        t=i/n; y=-.2+.36*t; z=.66+(.17*max(0,(t-.62)/.38)**1.6)-.02*math.sin(pi*t)
+        for x in (-.21,.21):
+            for e in (0,.045): v.append((x,y,z+e))
+    for i in range(n): k=i*4; f+=[(k,k+4,k+6,k+2),(k+1,k+3,k+7,k+5),(k,k+1,k+5,k+4),(k+2,k+6,k+7,k+3)]
+    f+=[(0,2,3,1),(n*4,n*4+1,n*4+3,n*4+2)]; bevel(mesh('bqs',v,f,M.blanco),.014,3)
+def _silla_plegable():
+    """Silla de playa plegable, tubo negro y lona oscura; frente hacia -y."""
+    for a in (-.26,.26): tube('spl',[(a,.34,0),(a,-.22,.44),(a,-.26,.62)],.011,M.black); tube('spl',[(a,-.3,0),(a,.16,.42),(a,.4,1.02)],.011,M.black); box('spb',a-.022,a+.022,-.27,.24,.62,.64,M.black,.006,2)
+    v=[(-.24,-.2,.44),(.24,-.2,.44),(.24,.17,.41),(-.24,.17,.41),(.24,.4,1.0),(-.24,.4,1.0)]; mesh('spt',v+[(x,y+.004,z+.01) for x,y,z in v],[(0,1,2,3),(3,2,4,5),(6,9,8,7),(9,11,10,8)],M.lona)
+def _gabinetes(L,arriba=(),torre=0):
+    """Linea blanca brillante: fondo en y=0, frente hacia -y, de x=0 a x=L."""
+    n=max(1,round(L/.52)); s=L/n; box('kb',0,L,-.58,0,.1,.87,M.blanco); box('kz',0,L,-.52,0,0,.1,M.inox)
+    for i in range(n):
+        for a,b in (((.11,.6),(.61,.865)) if i%2 else ((.11,.865),)): box('kp',i*s+.003,(i+1)*s-.003,-.598,-.58,a,b-.012,M.blanco,.002,2); box('kt',i*s+.003,(i+1)*s-.003,-.594,-.58,b-.012,b,M.black)
+    box('ke',0,L,-.62,0,.87,.91,M.stone,.003,3); box('ks',0,L,-.012,0,.91,1.5,M.pulido)
+    for a,b in arriba:
+        m=max(1,round((b-a)/.45)); w=(b-a)/m; box('kal',a,b,-.34,0,1.5,2.2,M.blanco)
+        for i in range(m): box('kalp',a+i*w+.003,a+(i+1)*w-.003,-.358,-.34,1.505,2.195,M.blanco,.002,2)
+def _lavamanos(L,madera):
+    """Mueble flotante de madera con dos gavetas y tope de porcelana; fondo en y=0."""
+    box('lv',-L/2,L/2,-.46,0,.4,.84,madera,.004,2)
+    for z in (.41,.63): box('lvf',-L/2+.004,L/2-.004,-.478,-.46,z,z+.2,madera,.003,2); box('lvt',-L*.22,L*.22,-.505,-.493,z+.135,z+.147,M.brass,.003,2); [box('lvt',x-.006,x+.006,-.5,-.478,z+.135,z+.147,M.brass) for x in (-L*.2,L*.2)]
+    box('lve',-L/2-.01,L/2+.01,-.485,0,.84,.875,M.porc,.008,3); lathe('lbo',[(0,.876),(.17,.877),(.2,.879)],princ('hondo','D9DCDC',.12),(0,-.25,0),48).scale=(1.15,.8,1); tube('lbg',[(0,-.06,.875),(0,-.06,1.0),(0,-.09,1.03),(0,-.2,1.02),(0,-.2,.99)],.013,M.brass)
+    box('espm',-L*.36,L*.36,-.03,0,1.18,2.0,M.inox,.004,2); box('espb',-L*.36+.02,L*.36-.02,-.033,-.028,1.2,1.98,M.mirror); [box('led',x-.008,x+.008,-.036,-.031,1.24,1.94,M.led) for x in (-L*.36+.05,L*.36-.05)]
+def vista_marina(noche,z):
+    """Grama con cocoteros al pie del edificio, malecon de piedra, botes y la bahia de Pozuelos con cerros al fondo."""
+    Q=random.Random(21); v=princ('verde','5C8A3C',.95,bump=(.6,1,1.0)); pd=princ('piedra','9A8F80',.95,bump=(.8,1,.6)); cam=princ('camino','C9B79C',.9); ce=princ('cerro','8C8A6E',1); bl=princ('casco','F6F5F0',.3); az=princ('casco2','2F5F9E',.4)
+    with lejos():
+        mesh('sue',[(-900,-500,z),(900,-500,z),(900,46,z),(-900,46,z)],[(0,1,2,3)],v); box('cam',-900,900,27,30.5,z,z+.06,cam); mesh('mar',[(-9000,44,z-1.1),(9000,44,z-1.1),(9000,12000,z-1.1),(-9000,12000,z-1.1)],[(0,1,2,3)],agua('mar','14647A' if not noche else '10283A','4BAFB4' if not noche else '2A5662',.35,.3,.08))
+        def rocas(x0,x1,y0,y1,n):
+            ms=[]
+            for q in range(4):
+                bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=1,radius=1); [setattr(w,'co',w.co*Q.uniform(.7,1.2)) for w in bm.verts]; me=D.meshes.new('roc'); bm.to_mesh(me); bm.free(); me.materials.append(pd); ms.append(me)
+            for i in range(n): o=link(D.objects.new('roc',Q.choice(ms))); t=Q.random(); o.location=(x0+(x1-x0)*t+Q.uniform(-1.6,1.6),y0+(y1-y0)*t+Q.uniform(-1.6,1.6),z-1+Q.uniform(-.2,.9)); o.scale=(Q.uniform(.7,1.5),)*3; o.rotation_euler=(Q.random()*6,Q.random()*6,Q.random()*6)
+        rocas(-300,300,45.5,45.5,620); rocas(38,-34,100,112,260); rocas(70,150,92,84,200); box('mue',-26,-24,45,86,z-.2,z+.05,M.oaky); box('mue',-44,-24,84,86,z-.2,z+.05,M.oaky)
+        for x,y,s,r,m in ((-20,70,1.0,.3,bl),(-14,76,1.2,.1,az),(-31,66,1.1,-.2,bl),(14,74,1.0,.5,bl),(22,82,1.3,.2,bl),(48,132,1.6,1.0,bl),(-70,150,1.8,.8,bl)):
+            o=mesh('bo',[(-1.1*s,-3*s,0),(1.1*s,-3*s,0),(1.2*s,1.4*s,0),(0,4*s,.3),(-1.2*s,1.4*s,0),(-.8*s,-2.7*s,-1),(.8*s,-2.7*s,-1),(0,3.2*s,-1)],[(0,1,2,3,4),(0,5,6,1),(1,6,7,3,2),(0,4,3,7,5)],m); o.location=(x,y,z-.3); o.rotation_euler=(0,0,r); c=box('bo2',-.7*s,.7*s,-1.2*s,.6*s,0,1.1*s,bl,.1,3); c.location=(x,y,z+.25*s); c.rotation_euler=(0,0,r)
+        for i,(x,y,h) in enumerate(((-7.5,21,11.6),(-2.6,24,12.6),(1.8,22,11.2),(6.2,23.5,13.0),(10.8,21,11.8),(15.5,25,12.4),(-13,24,12.2),(-20,22,11),(22,23,12),(30,24,11.5),(-29,25,12.5),(3.8,36,10.5),(-9,38,11),(13,38,10.4),(40,30,12),(-42,31,12))): palmera(x,y,z,h,3.1,19)
+        T=torres(noche); ce2=princ('casae','E8D9B8',.85); tj=princ('teja2','A9654A',.8)
+        for i in range(16): x=-150+i*20+Q.uniform(-4,4); y=-Q.uniform(42,90); h=Q.choice((7,7,10,24,38)); box('casa',x-8,x+8,y-7,y+7,z,z+h,ce2 if h<20 else Q.choice(T)); box('casat',x-8.6,x+8.6,y-7.6,y+7.6,z+h,z+h+.7,tj)
+        for i in range(22): palmera(Q.uniform(-60,60),-Q.uniform(12,38),z,Q.uniform(8,12),2.9,15)
+        # cerros al otro lado de la bahia
+        vv=[];ff=[];n=70
+        for i in range(n+1): x=-5200+i*150; h=40+130*abs(math.sin(i*.31+1))*(.4+.6*abs(math.sin(i*.09+.5)))+Q.uniform(0,26); vv+=[(x,5200,z-2),(x,5500+Q.uniform(0,200),z+h)]
+        for i in range(n): k=i*2; ff.append((k,k+2,k+3,k+1))
+        mesh('cer',vv,ff,ce)
+@casa(2.55,(.18,.62,-.2,.85))
+def islamarina(n):
+    materiales(n,pared='F5F4F0',techo='F8F7F4',acento='ECEAE4',zocalo='EDE8DC',metal=('C9CCCE',.16),marco=('E9E8E4',.35),t1=('26314F','1C2540'),t2=('E6DCC6','D8CCB2'),t3=('8E8B93','77747D'),t4=('26314F','1C2540'),manta=('6E6874','5C5763'),sofa=('E6DCC6','D8CCB2'),encimera=('F4F3EF','A9A49C','DAD7D0'),cer1='F1F0EC',cer2='F1F0EC',cer3='F1F0EC',luz='FFF1DC',nogal=('8C4A2A','5E2C18')); globo(n)
+    M.boucle=fabric('boucle','F3F1EC','E4E1DA',scale=120,bump=.7); M.blanco=princ('blanco','F5F6F6',.1,coat=.7); M.inox=princ('inox','AEB1B3',.27,metal=1); M.lona=fabric('lona','2C2E31','222427'); M.pulido=azulejo('pul','F7F7F5','F3F3F1','E4E3DF',.9,.6,.07,0,.15,.001,.02); teja=princ('teja','9E3A34',.85,bump=(30,.1,.004)); mad=wood('mad','B9743C','8E4F24','X',rough=.4); oscuro=princ('osc','15171A',.12)
+    porc=losa('porcel','DDD5C3','D7CEBB','A89F8E',.8,.8,.06); gris=tarima('grisw','8F8A83','76716A',.2,1.1,.4); mar=marble('mar','F5F5F3','B9B7B3','E2E0DC',scale=.9,rough=.1,th=.03)
+    piso(-.1,7.5,-.1,9.8,porc); piso(.92,3.53,3.17,4.63,gris,.004,.01); piso(.07,3.53,4.77,5.93,gris,.004,.01); techo(-.3,7.7,-.3,9.95)
+    # muros
+    muro((0,0),(7.4,0),[(.8,2.7,.95,2.1),(4.7,5.6,0,2.1)]); ventana((.8,0),(2.7,0),.95,2.1,2); puerta((0,0),(7.4,0),4.7,5.6,M.blanco,2.14,1); [box('mrc',x-.03,x+.03,-.09,.09,0,2.13,M.trim) for x in (4.7,5.6)]
+    muro((0,0),(0,9.7)); muro((7.4,0),(7.4,9.7)); muro((3.6,0),(3.6,9.7),[(1.5,2.32,0,2.1),(3.85,4.6,0,2.1),(6.62,7.42,0,2.1)],.12)
+    muro((0,3.1),(3.6,3.1)); muro((0,4.7),(3.6,4.7)); muro((0,6.0),(3.6,6.0),[(2.72,3.45,0,2.1)]); muro((.85,3.1),(.85,4.7),zoc=(1,0))
+    muro((0,9.7),(7.4,9.7),[(.85,3.05,0,2.15),(4.25,6.85,0,2.15)],t=.2)
+    for a,b in ((.85,3.05),(4.25,6.85)): ventana((a,9.7),(b,9.7),0,2.15,2); box('per',a-.05,b+.05,9.5,9.6,2.15,2.25,M.trim,.01,3)
+    for d0,d1,s in ((1.5,2.32,-1),(3.85,4.6,-1),(6.62,7.42,-1)): box('hoja',3.6-(d1-d0),3.6-.02,d0-.0,d0+.04,.005,2.07,M.blanco,.003,2) if d0==6.62 else (box('hoja',3.6-(d1-d0),3.58,d1-.04,d1,.005,2.07,M.blanco,.003,2) if d0==1.5 else None)
+    # sala: panel flotante con linea de luz y sofa en L
+    box('plafon',4.3,6.7,5.75,8.7,A.H-.11,A.H-.04,M.ceil,.01,2,tag='techo'); [box('led',*q,A.H-.116,A.H-.108,M.led,tag='techo') for q in ((4.75,6.25,6.2,6.225),(4.75,6.25,8.225,8.25),(4.75,4.775,6.2,8.25),(6.225,6.25,6.2,8.25))]
+    box('viga',3.66,7.33,4.75,5.05,A.H-.26,A.H,M.wall,tag='techo'); box('viga',6.95,7.33,5.05,9.6,A.H-.2,A.H,M.wall,tag='techo')
+    with en(6.8,7.75,-pi/2): sofa_l(2.9,1.75,M.sofa,False,(M.coralf,M.cream,M.coralf,M.cream))
+    focos([(7.12,6.0),(7.12,7.2),(7.12,8.4),(4.0,6.4),(4.0,8.4)])
+    # meson con cascada y banquetas
+    box('muro',6.72,7.33,4.72,4.95,0,A.H,M.wall); box('ie',5.35,7.33,4.95,5.5,1.0,1.045,M.stone,.003,3); box('ie',5.35,5.395,4.95,5.5,0,1.0,M.stone,.003,3); box('kb',6.3,7.33,4.96,5.2,.55,1.0,M.blanco,.003,2)
+    for x,r in ((5.85,.15),(6.6,-.1)):
+        with en(x,5.78,r,.1): _banqueta_blanca()
+    jarron(6.85,5.2,1.045,0,M.rail,.9); hj,fj=leaf_mesh(.34,.09,.2,.5,6); mh=D.meshes.new('hjf'); mh.from_pydata(hj,[],fj); mh.materials.append(M.leaf); rojo=princ('flor','B3202C',.6)
+    for k in range(6):
+        a=k*1.05; p=(6.85+.13*math.cos(a),5.2+.1*math.sin(a),1.58+.09*(k%3)); tube('tallo',[(6.85,5.2,1.1),(6.85+.05*math.cos(a),5.2+.04*math.sin(a),1.36),p],.004,M.leaf)
+        if k%2==0: lathe('flor',[(0,0),(.03,.03),(.034,.09),(.02,.17),(0,.21)],rojo,p,14)
+        for j in range(2): o=link(D.objects.new('hojf',mh)); o.location=(6.85+.04*math.cos(a),5.2+.03*math.sin(a),1.3+.1*j); o.rotation_euler=(.2,-.7,a+j*.6)
+    # cocina en L: nevera, fregadero, microondas, horno y campana
+    box('nev',6.7,7.33,3.92,4.68,.03,1.82,M.inox,.012,3); box('nevr',6.695,6.705,3.92,4.68,1.24,1.25,M.black); [tube('nevt',[(6.66,4.6,a),(6.66,4.6,b)],.012,M.inox) for a,b in ((.75,1.2),(1.3,1.62))]; box('kal',6.72,7.33,3.9,4.7,1.86,2.42,M.blanco,.003,2); box('kalc',6.98,7.33,.07,4.7,2.2,A.H,M.wall); box('kalc',5.75,7.33,.07,.43,2.2,A.H,M.wall)
+    with en(7.33,3.88,-pi/2): _gabinetes(3.81,((0,1.35),(1.9,3.45))); box('kal',1.35,1.9,-.34,0,1.86,2.2,M.blanco); box('kal',3.45,3.8,-.34,0,1.5,2.2,M.blanco); box('mic',1.36,1.89,-.36,0,1.52,1.85,M.inox,.006,2); box('micv',1.4,1.75,-.366,-.359,1.56,1.81,oscuro); box('fgh',1.7,2.3,-.48,-.13,.909,.912,M.inox); tube('gr',[(2.0,-.07,.91),(2.0,-.07,1.2),(2.0,-.12,1.26),(2.0,-.22,1.25),(2.0,-.24,1.17)],.013,M.black)
+    with en(5.72,.075,pi): pass
+    with en(6.72,.075,pi): _gabinetes(1.0); box('hor',.16,.76,-.612,-.597,.16,.78,oscuro,.004,2); tube('hort',[(.2,-.64,.72),(.72,-.64,.72)],.009,M.inox); box('pl',.17,.75,-.54,-.08,.909,.915,oscuro,.003,2); box('ksa',0,1.0,-.011,0,1.5,2.2,M.pulido)
+    v=[(6.72-.12,.08,1.62),(6.72-.8,.08,1.62),(6.72-.8,.56,1.62),(6.72-.12,.56,1.62),(6.72-.32,.08,1.86),(6.72-.6,.08,1.86),(6.72-.6,.34,1.86),(6.72-.32,.34,1.86)]; mesh('cmp',v,[(0,1,2,3),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0),(4,7,6,5)],M.inox); box('cmp',6.12,6.4,.08,.34,1.86,2.2,M.inox); box('cmp',5.92,6.6,.08,.56,1.57,1.62,M.inox,.003,2)
+    focos([(6.8,.9),(6.8,1.9),(6.8,2.9),(5.2,1.2),(5.2,3.2),(4.3,2.2)]); box('rej',3.665,3.675,3.0,3.5,2.2,2.36,M.trim); [box('rejl',3.675,3.68,3.02,3.48,2.215+i*.024,2.225+i*.024,M.inox) for i in range(6)]; box('ter',3.665,3.685,2.95,3.05,1.45,1.55,M.trim,.004,2)
+    # habitacion principal
+    for a,b in ((.07,2.6),): 
+        k=4; w=(b-a)/k; box('clo',a,b,6.07,6.55,0,2.2,M.blanco)
+        for i in range(k): box('clop',a+i*w+.003,a+(i+1)*w-.003,6.55,6.572,.05,2.19,M.blanco,.002,2); box('clot',a+(i+(.9 if i%2==0 else .1))*w-.006,a+(i+(.9 if i%2==0 else .1))*w+.006,6.572,6.6,1.0,1.2,M.brass,.003,2)
+    box('clo',.07,3.53,6.07,6.55,2.2,A.H,M.wall); box('clo',2.6,2.7,6.07,6.55,0,2.2,M.blanco); [box('rej',x,x+.42,6.55,6.556,2.28,2.42,M.inox) for x in (.7,2.0)]
+    lav=fabric('lav','CBC9D1','BDBBC4',scale=300,bump=.3)
+    with en(1.18,8.1,pi/2): cama('tapizada',1.72,ropa=lav,manta=M.throw,coj=[M.sage,M.sage]); cushion('edr2',1.98,1.35,.1,(0,-.36,.63),M.throw,puff=.12,wrinkle=.02)
+    box('tv',3.47,3.525,7.75,8.85,1.35,1.97,oscuro,.006,2); focos([(.35,7.0),(.35,9.2),(2.6,7.1),(2.6,9.1)])
+    # bano principal
+    panel((.075,4.77),(.075,5.93),0,A.H,tarima('griv','8F8A83','76716A',.2,1.1,.4),1); panel((.07,4.775),(3.53,4.775),0,A.H,M.pulido,1); panel((.07,5.925),(2.7,5.925),0,A.H,M.pulido,1)
+    kit._seg((1.2,4.78),(1.2,5.35),0,.57,.02,2.1,.01,M.shower,0,'duv'); kit._seg((1.2,4.78),(1.2,5.92),0,1.14,2.08,2.11,.02,M.brass,0,'duf')
+    with en(2.75,4.79,pi): _lavamanos(1.15,mad)
+    with en(1.72,4.79,pi): inodoro()
+    with en(.09,5.35,pi/2): ducha()
+    focos([(2.75,5.35),(1.7,5.35),(.65,5.35)])
+    # segunda habitacion
+    k=4; w=2.9/k; box('clo',.07,2.97,2.52,3.03,0,2.3,M.blanco); box('clo',.07,2.97,2.52,3.03,2.3,A.H,M.wall)
+    for i in range(k): box('clop',.07+i*w+.003,.07+(i+1)*w-.003,2.498,2.52,.05,2.29,M.blanco,.002,2); box('clot',.07+(i+(.9 if i%2==0 else .1))*w-.006,.07+(i+(.9 if i%2==0 else .1))*w+.006,2.47,2.498,1.0,1.2,M.brass,.003,2)
+    ropa=fabric('ropa2','D5D9DB','C6CACD',scale=300,bump=.3); cg=fabric('cortg','8F9191','7E8080',scale=200)
+    with en(1.55,1.2,pi): cama('simple',1.42,ropa=ropa,manta=ropa,coj=[ropa,ropa]); box('cab',-.82,.82,1.03,1.08,.2,.98,M.walnut,.02,4)
+    cort(.45,1.25,.2,2.42,cg); cort(2.25,3.05,.2,2.42,cg); tube('barra2',[(.35,.2,2.44),(3.15,.2,2.44)],.012,M.brass); focos([(.5,2.1),(3.0,.6),(3.1,2.0)])
+    # segundo bano
+    for a,b in (((.92,3.175),(3.53,3.175)),((.925,3.17),(.925,4.63)),((.92,4.625),(3.53,4.625))): panel(a,b,0,A.H,mar,1)
+    kit._seg((1.75,3.18),(1.75,4.62),0,.8,.02,2.1,.01,M.shower,0,'duv'); kit._seg((1.75,3.18),(1.75,4.62),0,1.44,2.08,2.11,.02,M.brass,0,'duf')
+    with en(2.28,3.19,pi): _lavamanos(.8,mad)
+    with en(3.05,3.19,pi): inodoro()
+    with en(1.32,3.19,pi): ducha()
+    focos([(2.3,3.9),(1.3,3.9),(3.1,4.1)])
+    # balcon
+    tb=tarima('balc','C7BAA8','B5A794',.2,1.2,.5); box('terr',-.05,7.45,9.8,11.25,-.14,-.02,tb); box('techo',-.05,7.45,9.95,11.3,A.H-.05,A.H+.1,princ('tch','E9D9C6',.9),tag='techo'); [box('muro',x-.12,x+.12,9.8,11.25,-.14,A.H,teja) for x in (-.05,7.45)]; box('muro',.07,7.33,11.13,11.25,-.14,.1,teja)
+    for z in (.14,.86,1.02): box('bar',.07,7.33,11.17,11.2,z,z+.028,M.black)
+    for i in range(61): box('barv',.07+i*.121-.006,.07+i*.121+.006,11.178,11.192,.15,1.02,M.black)
+    for x,r in ((5.2,2.7),(6.5,-2.8)):
+        with en(x,10.45,r+pi-pi,-.02): _silla_plegable()
+    monstera(7.1,10.95,-.02,.55,8,M.leaf,M.black,.12,.22,big=.55); focos([])
+    vista_marina(n,-13.5); luz_ext(n,(2,10.5,2.4,.4,12),(5.6,10.5,2.4,.4,12)); cielo(n,40,-28)
+    relleno([(3.7,7.3,5.1,9.6,1.35),(3.7,7.3,.1,4.7,1.5),(.1,3.5,6.6,9.6,1.35),(.1,3.5,.1,2.5,1.5),(1.8,3.5,3.2,4.6,3.2),(1.25,3.5,4.8,5.9,3.2)],n)
+    return dict(sala=(4.55,6.15,1.5,38),ventana=(4.75,8.75,1.5,150),cocina=(5.0,2.55,1.5,135),entrada=(4.45,1.0,1.5,22),cuarto=(2.85,7.25,1.5,312),bano=(3.1,5.5,1.5,262),cuarto2=(3.1,1.95,1.5,240),bano2=(2.75,4.25,1.5,205),balcon=(3.75,10.35,1.5,12,'e'))
+
 # ================================================================= 0. Casa Maresol
 @casa(2.85,(.62,.85,-.2,.85))
 def maresol(n):
