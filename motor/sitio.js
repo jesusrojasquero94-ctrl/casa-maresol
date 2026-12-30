@@ -148,7 +148,8 @@ async function passInit() { if (LIBRE) { passUI(); return; } const s = keep.get(
 /* ---------- idioma e inicio ---------- */
 function habla() {
   document.documentElement.lang = lang; $$('[data-t]').forEach(e => { e.textContent = D.t[e.dataset.t][li()]; }); $$('[data-ta]').forEach(e => e.setAttribute('aria-label', D.t[e.dataset.ta][li()])); $$('[data-tt]').forEach(e => { e.alt = D.t[e.dataset.tt][li()]; }); const b = $('#lang'); b.textContent = lang === 'es' ? 'EN' : 'ES'; b.setAttribute('aria-label', lang === 'es' ? 'Switch to English' : 'Cambiar a español');
-  $('#wa').href = WA(D.msg ? D.msg[li()] : L(`Hi Qiu, I saw ${D.nombre} and want the $799 Christmas price for my rental. My listing: `, `Hola Qiu, vi ${D.nombre} y quiero el precio de Navidad de US$799 para mi propiedad. Mi anuncio: `)); $$('[data-ir]').forEach(a => { a.href = a.dataset.ir + '?lang=' + lang; }); pinta(); passUI(); tick(); cal(); solTxt();
+  if ($('#buy')) $('#buy').href = 'https://qiuos.page.gd/tour3d?lang=' + lang;
+  $('#wa').href = WA(D.msg ? D.msg[li()] : L(`Hi Qiu, I saw ${D.nombre} and have a question about the $799 tour for my rental. My listing: `, `Hola Qiu, vi ${D.nombre} y tengo una pregunta sobre el tour de US$799 para mi propiedad. Mi anuncio: `)); $$('[data-ir]').forEach(a => { a.href = a.dataset.ir + '?lang=' + lang; }); pinta(); passUI(); tick(); cal(); solTxt();
 }
 async function comparte() {
   const u = new URL(location.pathname, location.href); u.searchParams.set('lang', lang); if (T && T.S.m < .5) u.searchParams.set('en', T.S.B); const url = u.href, t = `${D.nombre}${T && T.S.m < .5 ? ' · ' + N(T.S.B) : ''}`;
